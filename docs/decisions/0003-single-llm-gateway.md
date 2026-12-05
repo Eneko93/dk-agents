@@ -1,6 +1,6 @@
 # ADR-0003 — One LLM gateway for every call
 
-**Status** Proposed · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Proposed (revised 2026-12-05 after research) · **Date** 2026-12-04 · **Accepted by Eneko on** ____
 
 ## Context
 Four obligations apply to every model call: redact first, stay under a hard monthly budget, log cost and purpose, and stay reproducible and testable offline. Scattered calls make each obligation a code-review hope.
@@ -16,6 +16,12 @@ Four obligations apply to every model call: redact first, stay under a hard mont
 7. Store in the cache.
 
 Modes: `live`, `record`, `replay` (CI), `off`.
+
+## Research update (5 Dec)
+- **Agent SDK coverage:** the Claude Agent SDK runs Claude Code as a subprocess, so its spend never passes through our `anthropic` import. `claude_agent_sdk` is imported only in `shared/llm/agent_runner.py` (contract C2). Before a run: reserve `max_budget_usd` + one worst-case response against the monthly EUR cap (the SDK's cap is checked after each response and can be exceeded by one response; its default is no limit). After: reconcile `ResultMessage.total_cost_usd` into the ledger.
+- **OTel GenAI field names** in the ledger (`gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`) so data can move to any OTel backend later.
+- **Agent replay** happens at the MCP-tool boundary (recorded tool results); agent loops are evaluated live on a schedule, budget-capped.
+- Still no LiteLLM/Langfuse/Braintrust. promptfoo (it has an Agent SDK provider) only if week 6 has time.
 
 ## Alternatives considered
 - *Decorator on each call site*: easy to forget.

@@ -12,6 +12,9 @@ Skills must run in Claude Code and GitHub Copilot (portability demo). GitHub and
 - `references/` hold rule summaries with sources; `tests/` hold example input → expected CLI output (run by pytest).
 - Root `CLAUDE.md` and `AGENTS.md` carry the engineering rules for both hosts.
 
+## Research update (5 Dec)
+5–6 skills, not 8: `dk-ingest-ibkr`, `dk-tax-report`, `dk-explain-figure`, `dk-boligtjek-run`, `dk-monthly-cost`, `dk-approve-status` (status only). Spec limits: `name` kebab-case 1–64 chars matching the directory; `description` ≤1024 chars; body ≤500 lines; references one level deep; avoid Claude-only fields. Validate with `skills-ref validate` in CI; run 2–3 prompts with and without each skill.
+
 ## Consequences
 - ✅ "Reused unchanged across hosts" is literally true. The metric "shared skills reused unchanged" is countable.
 - ✅ Skill behaviour is covered by package tests.

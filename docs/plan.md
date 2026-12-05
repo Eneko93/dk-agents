@@ -27,67 +27,126 @@ They're personal tools first: tax season and the 2027 apartment search. They're 
 |---|---|---|
 | **Sun 13 Dec**, before the AIP application | Private repo: architecture, accepted ADRs, as-is process maps (minutes per step), walking skeleton running, budget-capped LLM gateway, approval log | "In progress since Dec 2026: deterministic engine, LLM at the edges, human approval, cost-capped. Here's the architecture." |
 | **Sun 27 Dec**, first plausible interview | Rubrik 2025 golden result · Boligtjek multi-agent spike on a public document · 2 skills running in Copilot | "Golden-year match X/Y lines; here's a cited report produced by an orchestrator + subagents" |
-| **Sun 3 Jan** | Boligtjek andel MVP with reviewer + both gates; field accuracy on 5 public docs | "Field accuracy X% on a labelled set; seeded inconsistencies caught Y/Z" |
+| **Sun 3 Jan** | Boligtjek **ejer** MVP with reviewer + both gates; field accuracy on the public test set | "Field accuracy X% on a labelled set; seeded inconsistencies caught Y/Z" |
 | **Sun 17 Jan** | Metrics, use-case canvases, to-be maps, Copilot comparison note, case studies, sanitised public repo | Only logged numbers on the CV |
 
 ---
 
-## 3. Priorities: what fits in 42 hours
+## 3. Priorities: what fits in 42 hours (revised after the 5 Dec research)
 
-| Tier | Item | Hours | Job proof |
-|---|---|---|---|
-| **Must** | Foundations + walking skeleton (money, gateway, evidence, approval, rules registry, CI) | 7 | Governance, testing |
-| Must | Rubrik MVP 2025 (Flex → events → ABIS → lager → dividends → rubrik lines → golden) + classifier + queue | 7 | Data pipeline, AI-to-step matching |
-| Must | Boligtjek andel MVP: docreader/OCR/redact/`numbers_dk` · schemas · **Agent SDK orchestrator + andel worker** · consistency · 10 red flags · gate #1 | 9.5 | Multi-agent, document AI, oversight |
-| Must | Reviewer (deterministic + LLM) + gate #2 | 2 | Human oversight |
-| Must | ≥5 skills (SKILL.md) + Copilot demo + comparison note | 3.5 | Claude **and** Copilot, shared skills |
-| Must | Process maps (as-is week 1, to-be week 6) + 2 use-case canvases | 2 | Process mapping, value vs feasibility |
-| Must | Evals: golden, field accuracy, seeded inconsistencies, red-flag recall | 2 | Measured value |
-| Must | Case studies, README, sanitised repo | 3 | Documentation |
-| | **Must subtotal** | **36** | |
-| **Should** | Loans + cost model + down-payment planner + `funding_plan` contract | 4 | Integration, data product |
-| Should | Rubrik 2026 run (once the statement is out) + Saxo **exports** | 2 | Real use |
-| | **Should subtotal** | **6** | **Total 42 h, zero slack** |
-| **Could** (only if ahead) | Ejerlejlighed track + building engineer · explainer agent · broker MCP server · Azure demo (D10) · demo videos · Streamlit | — | — |
+Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude builds it in-session; Eneko's *review* time is what's counted. Every money/tax/date unit starts with **Eneko's failing test**.
 
-**Scope cut vs the handoff (needs your OK):** the **ejerlejlighed track and building engineer move to "Could"**, to be built when real ejer listings arrive in 2027. Reasons: they repeat the andel pattern (no new skill or job evidence), and they're what pushed week 5 to 10–12 h. The architecture makes them an additive worker later.
+| Tier | Item | Owner | Eneko h | Job proof |
+|---|---|---|---|---|
+| **Must** | Foundations: money (tests first), gateway incl. Agent SDK coverage, redaction v1 (DaCy + diff), evidence, approvals, walking skeleton | E tests/review · C build | 6 | Governance, testing |
+| Must | Rubrik 2025: rules verified (incl. rubrik numbers), ibflex → `broker_event`, pool fold (E implements), ABIS by year tab, report with lineage, classifier + queue, golden test | E · C | 6.5 | Data pipeline, AI-to-step matching |
+| Must | Boligtjek ejer extraction: router, ~25-field schemas, `numbers_dk` (E tests first), line-block extraction + validator, Agent SDK orchestrator + 2 subagents, public test set labelled | E · C | 6 | Multi-agent, document AI |
+| Must | Boligtjek rules + cost model: E tests first and implements the cost model; red flags + cross-doc checks; code reviewer; gates #1/#2 | E · C | 5 | Oversight, data product |
+| Must | 5–6 skills + Copilot demo + differences table + MAF mapping | E · C | 3 | Claude **and** Copilot |
+| Must | Process maps (as-is wk 1, to-be wk 6) + 2 use-case canvases | E | 1.5 | Process mapping |
+| Must | Evals (golden, field P/R, citation validity, seeded recall, pass^3, cost/listing) | E · C | 2 | Measured value |
+| Must | Case studies, OWASP mapping, sanitised public repo, learning log → stories | E · C | 4 | Documentation |
+| | **Must subtotal** | | **34** | |
+| **Should** | Down-payment planner + `funding_plan` contract · Rubrik 2026 · Saxo XLSX + cross-broker pool · one stdio MCP server · PROV export | E review · C | 4 | Integration |
+| **Buffer** | Held in weeks 4 and 5 (Christmas/New Year) | — | **4** | — |
+| **Could** | Andel track · renovation cost ranges · explainer agent · LLM prose reviewer · Docling (2 h time-box) · Azure DI on public docs · promptfoo · demo videos beyond the Copilot one · Streamlit | — | — | — |
 
-**Revised cut order if behind:** demo videos → explainer → Saxo exports (use Saxo's reported figures) → cost model sensitivity table → Copilot comparison note shortened to a recording. **Never cut:** golden test, reviewer, approvals, evals, process maps.
+**Scope decision (Eneko, 5 Dec): ejerlejlighed first.** The ejer track is the MVP; andel is Could. Domain reference: `docs/domain/ejerlejlighed.md`. Binding rules: `docs/rules.md`.
+
+**Cut order if behind:** buffer → PROV export → Saxo (use Saxo's reported figures) → MCP server (CLI only) → MAF mapping shortened → down-payment planner (manual cash figure). **Never cut:** golden test, rule verification, quote validation, approvals, redaction diff, evals.
 
 ---
 
-## 4. Six-week plan
+## 4. Six-week plan (specific)
 
-| Week | Build (deep blocks) | New concept you learn by building | Reading (nightly slot / first 20 min of a block) | Decisions | Done when |
-|---|---|---|---|---|---|
-| **1** · 7–13 Dec | Repo + CI + import contracts · `money.py` **tests first** · gateway v0 · evidence + approval v0 · `dk demo` walking skeleton · Flex Query set up · as-is process maps | Budget-capped gateway; content-hash approvals; property tests | Building effective agents · Demystifying evals · Agent Skills spec | **D1–D6** (Sun) | Tests green; one live call logged with € cost; evidence pack + approval demo; maps drafted |
-| **2** · 14–20 Dec | Flex XML → events → DuckDB · ABIS 2025 · lager · dividends + withholding · core rubrik lines · classifier + queue · golden test · first 2 SKILL.md + **15-min Copilot smoke test** · README v0 | Event-sourced fold; rule verification; first skill | Writing tools for agents · hypothesis docs (properties) | **D13** | Golden match or every difference explained; a skill runs in Copilot |
-| **3** · 21–27 Dec *(Christmas)* | docreader + OCR · redact · `numbers_dk` · andel schemas · **citation spike (ADR-0004)** · **Agent SDK spike: orchestrator + andel subagent (ADR-0002)** | Subagents with restricted tools; in-process MCP tools; prompt injection | Multi-agent research system · Agent SDK subagents docs · OWASP LLM Top 10 | **D1 confirm**, D7, D8, D12 | One public doc → cited facts via orchestrator + subagent; both spikes decided |
-| **4** · 28 Dec–3 Jan *(New Year)* | Consistency checks · 10 red flags · gate #1 · reviewer (both stages) · gate #2 · label 5 public PDFs · seeded inconsistencies | Golden sets, pass@k / pass^k, seeded-error evals | Effective context engineering · MCP spec (tools section only) | D9, D14 | 5 cited reports; field accuracy and detection rate measured |
-| **5** · 4–10 Jan | **Should block:** loans + cost model + planner → funding plan · Rubrik 2026 · Saxo exports · finish ≥5 skills · stdio docs MCP server (wraps the in-process tools) | Annuity/F-kort maths; contract tests | Copilot Studio governance (MS Learn module) · EU AI Act timeline summary | D10, D11 | One listing report with monthly cost + funding option, sourced |
-| **6** · 11–17 Jan | Copilot demo + comparison note · final evals in CI · to-be maps + 2 canvases · case studies · sanitised public repo · learning log → interview stories | Writing for non-technical readers | — (review own learning log) | D5 publish | Case studies with logged metrics only |
+### Week 1 · 7–13 Dec · Foundations hardening
+| Task | Owner | Deliverable | Done when |
+|---|---|---|---|
+| ✅ Scaffold, CI, contracts C1–C4, gateway v0, redaction v0, evidence, approvals, `dk demo` | C (5 Dec) | 40 tests, pushed | CI green |
+| Agent SDK behind the gateway: `gateway/agent_runner.py`, C2 extended to `claude_agent_sdk`, reserve `max_budget_usd` + one response, reconcile `total_cost_usd` | C (by Wed) | Runner + tests with a fake SDK | import-linter breaks on a direct SDK import |
+| Ledger fields → OTel GenAI names | C (by Wed) | Migrated ledger schema | Tests green |
+| Redaction v1: pymupdf page/line extraction, `ocrmypdf -l dan` fallback, DaCy NER + allowlist, `dk redact --show-diff`, approval type `redaction_diff`; CPR-grep fixture test | C (by Thu) | Redaction diff on the public tilstandsrapport | Diff shown; no CPR in fixtures (CI) |
+| `money.py`: **failing tests first**, then implementation + 2 properties | **E** (Tue/Wed) | `shared/domain/money.py` | Hand-derived values pass |
+| Review gateway + Agent SDK runner; first live call | **E** (Thu) | Answers in learning log | Ledger shows real € cost; second call is a cache hit |
+| Review redaction v1 + evidence/approvals | **E** (Fri) | Answers in learning log | You signed off one redaction diff |
+| Flex Query set up (Trades, OpenPositions, CashTransactions, CorporateActions, FinancialInstrumentInformation, ConversionRates; **not** Symbol Summary/Asset Class/Orders) + 2025 XML into `DATA_DIR` | **E** (Sun, home) | Raw XML stored | File in `DATA_DIR\rubrik\raw` |
+| E-mail emo-info@ens.dk for EMOData access; download the 2 Sikkerhedsstyrelsen example reports to `eval/boligtjek/public/` | **E** (Sun) | Request sent; PDFs in repo | — |
+| Accept/reject ADRs (incl. revised 0002/0003/0004 and new 0018); draft D2, D4, D5, D6 | **E** (Mon + Sun) | Signed ADRs | Each has one written reason |
+| As-is process maps (both projects, minutes per step) | **E** (Sun) | `docs/process-maps/` | Baseline minutes written down |
 
-**Holiday weeks 3–4:** decide on Sunday 20 Dec whether they're 7 h, more (still ≤8 h), or less. If less, week 4's labelling moves to week 5 and the Should block shrinks first.
+### Week 2 · 14–20 Dec · Rubrik MVP (income year 2025)
+| Task | Owner | Done when |
+|---|---|---|
+| **Resolve the rubrik-number conflict** (66/38 vs 454/375/422) on the current 04.012 form / TastSelv; verify 2025 rules (threshold 67,500; 27/42 %; average method across depots; 1 July purchase report) → `rule_verified` approvals | **E** (1 h) | Rules YAML `verified` with quotes |
+| Failing tests first: pool across two brokers for one ISIN; partial sale; DKK conversion with rate source; progression split; dividend + withholding credit | **E** (1.5 h) | Red tests with hand-derived values |
+| ibflex ingest → raw store → `broker_event` (DuckDB, migrations) | C · E review (0.5 h) | Re-ingest is idempotent |
+| **Pool fold implementation** to green | **E** (1.5 h) | Your tests pass |
+| Rules registry (draft blocks `--production`) + ABIS XLSX ingest by year tab + edition | C | Draft rule → production run refused |
+| `dk rubrik report --year 2025`: rubrik table, every figure with lineage; classifier (cheap model) + approval queue below 0.9 | C | Every figure grounded |
+| 60-min citations spike on the public tilstandsrapport (20 fields: JSON + block-ID validation vs Citations API) → ADR-0004 decision | E + C (1 h) | ADR-0004 Accepted |
+| Golden test vs your 2025 hand calculation | **E** (1 h) | Match to the øre, or every difference explained |
+| First 2 skills + 15-min Copilot smoke test | C · **E** (0.25 h) | A skill runs in Copilot |
+
+### Week 3 · 21–27 Dec · Boligtjek ejer extraction (Christmas: plan 6 h)
+| Task | Owner | Done when |
+|---|---|---|
+| Field list for ~25 buyer-relevant fields (price, ejerudgift, fællesudgift, damage counts by colour, el-rapport findings, energy class, ejerforening loans, planned works, vedtægter maintenance clauses) | **E** (1 h) | Pydantic schemas reviewed |
+| Deterministic doc-type router + one test per type | C | Router tests green |
+| `numbers_dk`: **failing tests first** (Danish formats, t.kr., negatives) + round-trip property | **E** (1 h) · C impl | Property passes |
+| Line-block extraction (`p{page}:l{line}`) + `submit_extraction` validator (block exists, normalised quote ∈ block, parse) | C | 100 % of returned fields valid or rejected |
+| Agent SDK orchestrator + building-engineer + ejerforening subagents; in-process tools only; depth 1; `max_turns`, `max_budget_usd`, `setting_sources=[]`; hooks → run stamp | C · **E** review + first run (1.5 h) | Public docs run under the per-listing cap; transcripts saved |
+| Label the public test set (golden fields) | **E** (1.5 h) | Labels in `eval/boligtjek/` |
+| D7 (OCR), D8 (UI), D12 (language) ADRs | **E** (0.5 h) | Signed |
+
+### Week 4 · 28 Dec–3 Jan · Rules, cost model, link (New Year; 1.5 h buffer)
+| Task | Owner | Done when |
+|---|---|---|
+| Failing tests first: monthly realkredit payment with bidrag by LTV band (Totalkredit 1 Jul 2026 sheet as the example), kurs/kursfradrag proceeds, F-kort vs fixed, bank top-up loan, ejendomsværdiskat (0.51/1.4 % on value − 20 %), Copenhagen grundskyld | **E** (1.5 h) | Red tests, hand-derived |
+| **Implement the cost model** to green (rates from YAML, `draft` until verified) | **E** (1.5 h) | Tests pass |
+| Cross-document checks + ~10 ejer red-flag predicates; seeded-inconsistency fixtures | C · **E** review (1 h) | Seeded fixtures trigger the expected flags |
+| Deterministic reviewer; gates #1/#2; report assembly (no bare digits in prose) | C | Report renders; reviewer passes |
+| Down-payment planner (2026 threshold) → `funding_plan.v1` contract → Boligtjek financing | C · **E** review (0.5 h) | Contract tests both sides |
+| Buffer | — (1.5 h) | — |
+
+### Week 5 · 4–10 Jan · 2026 data, Saxo, skills, MCP (1.5 h buffer)
+| Task | Owner | Done when |
+|---|---|---|
+| 2026 rule versions + ABIS 2026 tab verified; run 2026 | **E** (1 h) | Report for 2026 |
+| Saxo XLSX parser → `broker_event`; **you write the cross-broker test first** | **E** (0.5 h) · C | Shared ISIN pooled across IBKR + Saxo |
+| 5–6 skills; `skills-ref validate` in CI; with/without-skill evals | C · **E** runs evals (1 h) | Skills validate; pass rates recorded |
+| One stdio MCP server (read-only, redacted, strict schemas); test with Claude Code + MCP inspector | C · **E** (0.75 h) | Test asserts no CPR/e-mail in outputs |
+| First real listing through the pipeline (if you have one): redaction diff sign-off → report | **E** (1 h) | Real-use log entry #1 |
+| D10 (Azure: expected "no"), D11 (Copilot route) | **E** (0.25 h) | Signed |
+| Buffer | — (1.5 h) | — |
+
+### Week 6 · 11–17 Jan · Evaluate, demo, document, publish
+| Task | Owner | Done when |
+|---|---|---|
+| `dk eval report`: golden year, field P/R, citation validity, seeded recall, pass^3 over 3 runs, cost/listing, interventions/run | C · **E** runs (1 h) | Table in README with trial counts |
+| Copilot portability: same skills in VS Code Copilot agent mode; 3-min video; differences table | **E** (1 h) | Video + table committed |
+| MAF / Copilot Studio mapping page | **E** (0.5 h) | `docs/case-studies/maf-mapping.md` |
+| PROV-JSON lineage export | C | `dk lineage export` works |
+| Two case studies + OWASP LLM Top-10 mapping + threat model + to-be maps + canvases | **E** (C drafts) (2.5 h) | Only logged numbers |
+| Sanitised public repo (synthetic/public fixtures, squashed history, gitleaks full scan, licence) | **E** + C (1 h) | gitleaks clean; no real names/addresses/accounts |
+| Learning log → one interview story per job requirement | **E** (1 h) | Stories table filled |
 
 ---
 
 ## 5. Week 1, day by day (draft for Sunday's Life Planning handoff)
 
-> **Status 5 Dec:** started early. Done: scaffold, CI, import contracts C1–C4, gateway v0, redaction v0, evidence + renderer + evidence pack, approval log + CLI, `dk demo` walking skeleton (38 tests). **Mon** becomes: fix the pre-commit filename + verify hooks + GitHub CI green (≤30 min) and the first 30 min of the money tests. **Thu/Fri** become active review per `docs/reviews/week1-review.md`, including the first live call. **Tue/Wed money tests are unchanged and yours.**
-
-Data rule: **anything touching `data/` (statements, tokens, personal documents) happens on your own machine, never on a work laptop.** Week-1 weekday tasks use synthetic values only.
+Data rule: anything touching `DATA_DIR` (statements, tokens, listings) happens on your own machine, never on a work laptop. Claude builds the week-1 code items by Wednesday; your blocks are tests, review and decisions.
 
 | Day | Hrs | Task (one per block) | Exit criterion |
 |---|---|---|---|
-| Mon | 1 | Scaffold: `uv init` (src layout), ruff, pytest, pre-commit + gitleaks, import-linter contracts C1–C4, `.gitignore data/`, meta-test "data/ untracked" | `uv run pytest` green; gitleaks blocks a fake key commit |
-| Tue | 1 | **You write** `money.py` tests first: same-currency rule, FX convert with source, annuity value **hand-derived** (e.g. 1,000,000 DKK, 4%, 30y monthly), rounding at declared points | ≥6 failing tests, every expected value derived by hand |
-| Wed | 1 | Implement `money.py` to green + 2 hypothesis properties (schedule sums to principal; FX round-trip) | All green; you can say what each property protects against |
-| Thu | 1 | Gateway v0: config model aliases, `RedactedText` type, ledger, budget reservation, one live call | Ledger line with € cost; a test proves the cap refuses |
-| Fri | 1 | Evidence + approval v0 + `dk demo` walking skeleton | Evidence pack Markdown generated; `decide` refuses without a TTY |
+| Mon | 1 | Read `docs/rules.md` Part A + the research findings; accept/reject the revised ADR-0002/0003/0004 and the new ADR-0018 | Four ADRs signed, each with one reason |
+| Tue | 1 | `money.py` **failing tests first** (same-currency rule, FX with source, annuity hand-derived, rounding at declared points) | ≥6 red tests, every value derived by hand |
+| Wed | 1 | `money.py` to green + 2 hypothesis properties | Green; you can say what each property protects |
+| Thu | 1 | Review gateway + Agent SDK runner (`docs/reviews/week1-review.md`); first live call | Ledger shows a real € cost; second call is a cache hit |
+| Fri | 1 | Review redaction v1 + evidence/approvals; sign off a redaction diff on the public tilstandsrapport | One `redaction_diff` approval in the log |
 | Sat | 0 | Off | — |
-| Sun | 2 | (a) 20′ IBKR Flex Query + 2025 XML into `data/` · (b) 40′ accept/reject the 13 ADRs; **you draft D2, D4, D5, D6** · (c) 30′ as-is process maps for both projects, minutes per step · (d) 30′ recall + Life Planning handoff | ADRs signed or rejected with one reason each; two maps; recall scored |
+| Sun | 2 | (a) 20′ Flex Query + 2025 XML → `DATA_DIR` · (b) 10′ EMOData e-mail + download 2 example PDFs · (c) 40′ draft D2/D4/D5/D6 + accept/reject remaining ADRs · (d) 20′ as-is process maps · (e) 30′ recall + Life Planning handoff | ADRs signed; maps drafted; recall scored |
 
-**Stop rule (end of Wed):** if `money.py` isn't green, Thu becomes money + gateway ledger only (no live call). The walking skeleton moves to Sun (b), and the D-ADRs move to Mon of week 2.
+**Stop rule (end of Wed):** if `money.py` isn't green, Thu's live call moves to Sun (c), and the D-ADRs move to Mon of week 2.
 
 ---
 
@@ -113,7 +172,7 @@ The method follows this project's rules: every concept arrives when the code nee
 | 12 | Property-based testing | Some pytest | What's a property, and why does it find bugs examples miss? | ≥6 properties across money + pools | 1–2 | `money.py`, pools | hypothesis docs |
 | 13 | Process mapping + canvases | Informal | — | As-is and to-be maps + 2 one-page canvases | 1, 6 | `docs/process-maps/` | Own template |
 | 14 | Governance artefacts | Basic | What does the EU AI Act require of a personal decision aid like this? (Trick: probably nothing; know why) | Data inventory + light risk assessment in the README | 5–6 | README governance section | Omnibus summaries; EDPB Opinion 28/2024 |
-| 15 | Danish domain rules | Partial; limited Danish | Lager vs realisation: which applies to an ABIS ETF? | Every rule used is `verified` with a source quote | 2, 3 | Rules YAML | skat.dk, Bolius, boligejer.dk |
+| 15 | Danish domain rules | Partial; limited Danish | Lager vs realisation: which applies to an ABIS ETF? · What replaced K0–K3/UN in tilstandsrapporter? | Every rule used is `verified` with a source quote | 2, 3 | Rules YAML; `docs/domain/ejerlejlighed.md` | skat.dk, Bolius, Sikkerhedsstyrelsen |
 
 ---
 
@@ -142,7 +201,8 @@ Working agreement: **you draft the ADRs marked "you"; I critique.** For the 13 I
 
 | D | Decision | Decide by | ADR | Drafts |
 |---|---|---|---|---|
-| D1 | Orchestration | Wk 1 (provisional), wk 3 (after spike) | ADR-0002 (revised) | Claude, you accept |
+| D1 | Orchestration | Wk 1 (provisional), wk 3 (after spike) | ADR-0002 (revised twice: 2 subagents, code reviewer) | Claude, you accept |
+| — | Text-only extraction for personal docs | Wk 1 | **ADR-0018 (new, from research)** | Claude, you accept |
 | D2 | Model tiering | Wk 1 | new ADR-0014 | **you** |
 | D3 | Storage | Wk 1 | ADR-0008 | Claude, you accept |
 | D4 | Eval tooling | Wk 1 | new ADR-0015 | **you** |

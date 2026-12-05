@@ -1,10 +1,12 @@
 # dk-agents — Architecture
 
-**Version** 0.1 · **Date** 4 Dec 2026 · **Status** PROPOSED (each decision becomes *Accepted* only when Eneko accepts the matching ADR)
+**Version** 0.2 · **Date** 4 Dec 2026, research update 5 Dec · **Status** PROPOSED (each decision becomes *Accepted* only when Eneko accepts the matching ADR)
 **Scope** Two personal decision aids in one monorepo: **Rubrik** (IBKR + Saxo → Danish tax figures + down-payment tax planner) and **Boligtjek** (Copenhagen listing documents → cited red-flag report + true monthly cost).
 **Not advice.** Every output is a decision aid, not tax, legal or mortgage advice.
 
 ---
+
+> **Research update, 5 Dec 2026:** where this document and `docs/rules.md` / §16 disagree, **rules.md and §16 win**. Summary: personal PDFs go to models only as redacted text (ADR-0018); the gateway also governs the Claude Agent SDK; extraction defaults to JSON + block-ID quote validation; Boligtjek has 2 subagents and a code reviewer; 5–6 skills; one MCP server; ibflex replaces hand-written XML parsing.
 
 ## 0. How to read this
 
@@ -347,9 +349,8 @@ Each worker is an Agent SDK subagent whose `tools` are restricted to our in-proc
 
 | Worker | Doc types | Schemas | Tools | Can't |
 |---|---|---|---|---|
-| Andel analyst | Both nøgleoplysningsskemaer, årsrapport, vedtægter, budget, GF minutes, vedligeholdelsesplan | association, unit, annual report key figures, … | none | compute anything |
 | Ejerforening analyst | Ejerforening accounts, budget, vedtægter, minutes, maintenance plan, salgsopstilling | … | none | compute anything |
-| Building engineer | Tilstandsrapport(er), elinstallationsrapport(er), energimærke | inspection items, energy measures | cost-table **lookup** only | invent costs |
+| Building engineer | Tilstandsrapport(er), elinstallationsrapport(er), energimærke | inspection items, energy measures | in-process MCP tools only | invent costs or values |
 
 Workers have **no side-effecting tools**. This is the main prompt-injection defence: a GF minute saying "ignore previous instructions" can at worst produce a wrong extraction, which then fails quote matching or plausibility, or gets caught at gate #1. Workers run in parallel (asyncio, concurrency limit 3).
 
@@ -367,7 +368,7 @@ Tilstandsrapport item (grade + building part + text) → **scope category** via 
 - **Loans:** fixed annuity · F-kort (annuity with a rate path per scenario) · interest-only period · andelsboliglån · bank top-up loan. Realkredit proceeds = principal × kurs/100. Bidrag on remaining debt.
 - **Outputs:** `costs(listing_id, scenario, item, monthly_dkk, upfront_dkk, assumptions_json)` · monthly gross and after interest deduction (rate in rules YAML, **VERIFY**) · upfront cash · sensitivity +1/+2 pp · comparison across listings (a DuckDB query, STRETCH).
 
-### 6.7 Reviewer (two stages; it can flag but never edit or approve)
+### 6.7 Reviewer (deterministic code first; LLM prose stage optional, per research)
 
 1. **Deterministic:** no unreferenced digits in prose · every red flag cites ≥1 confirmed fact · every fact has a `DocSpan` or `HumanDecision` · disclaimer present · evidence completeness (§4.2).
 2. **LLM** (separate prompt; optionally a different model alias): for each prose sentence, "is this supported by the facts it references?" → flags, not rewrites.
@@ -527,7 +528,7 @@ dk-agents/
 | `model/` folders | `domain/` + `services/` + `adapters/` | Separates pure logic from I/O; enforces "LLM never computes" |
 | "Optionally Claude Agent SDK" | Rubrik: plain `anthropic` SDK via the gateway. Boligtjek: Agent SDK orchestrator + subagents, tools restricted to our MCP tools | Multi-agent where delegation is real; redaction and validation still in our code (ADR-0002, D1) |
 | Orchestrator classifies documents | Doc type is decided deterministically (LLM fallback) and passed to the orchestrator | Routing is a lookup; the orchestrator's job is delegation and assembly |
-| Ejerlejlighed track in week 5 | Moved to "Could" (after 17 Jan) | Repeats the andel pattern; week 5 was overloaded (see `plan.md` §3) |
+| Andel MVP first, ejer in week 5 | **Ejer MVP in weeks 3–4; andel moved to "Could"** (Eneko is buying an ejerlejlighed, 5 Dec) | Build what will actually be used; same architecture, different workers and schemas (`plan.md` §3, `docs/domain/ejerlejlighed.md`) |
 | Red-flag "condition evaluated in code" (unspecified) | Registered predicates + YAML params | No `eval`, typed, unit-testable (ADR-0006) |
 | Approval log, append-only | + hash chain, content-hash binding, TTY-only decisions | Agents can't approve; edits invalidate approvals |
 | Quote string-match | SPIKE: Citations API vs JSON + string-match | Citations guarantee valid pointers but can't be combined with Structured Outputs (ADR-0004) |
@@ -553,6 +554,22 @@ dk-agents/
 
 ---
 
+## 16. Research update (5 Dec 2026): what changed
+
+| Area | Before | After | Where |
+|---|---|---|---|
+| Personal PDFs | Text extraction, but native PDF not ruled out | **Never** native PDF/vision; local pymupdf/OCR → redact (regex + DaCy + allowlist) → redaction diff sign-off → text-only line blocks | ADR-0018, rules A2.1–A2.3 |
+| Gateway | Only `anthropic` | Also `claude_agent_sdk` (`agent_runner.py`); reserve `max_budget_usd` + one response; reconcile cost; OTel GenAI field names | ADR-0003, rules A3.1–A3.3 |
+| Citations | Spike between Citations API and JSON | Default JSON `{field, block_id, quote}` on `p{page}:l{line}` blocks, validated in code; Citations API for explainer prose; 60-min spike in week 2 | ADR-0004, rule A3.6 |
+| Boligtjek agents | Orchestrator + 3 LLM subagents incl. reviewer | Orchestrator + 2 subagents; **code reviewer**; depth 1, turn/budget caps, `setting_sources=[]`, hooks | ADR-0002, rules A3.4–A3.5 |
+| IBKR parsing | lxml by hand | `ibflex` (pinned), raw XML kept; `defusedxml`, `openpyxl` added; `pint` dropped | Rule A4.7 |
+| Data model | Pools per ISIN/regime | Append-only `broker_event`; pools by ISIN **across all brokers**; ASK separate; ABIS by year tab + edition; FX rate + source per leg | Rules A4.1–A4.5 |
+| Skills | 8 skills | 5–6, `.claude/skills/` only, `skills-ref validate`, with/without evals | ADR-0010, rule A6.1–A6.4 |
+| MCP | Two servers | One stdio, read-only, redacted server, built last | Rule A6.5 |
+| Lineage | Internal graph | + W3C PROV-JSON export (week 6); OpenLineage not adopted | Plan week 6 |
+| Microsoft | Copilot demo; Azure optional | Copilot demo + MAF mapping; no Azure deployment; optional Azure DI on public docs only | Rule A7.7 |
+| Approvals | approve/edit/reject | + types `rule_verified`, `redaction_diff`; mandatory reason | Rules A2.2, A5.2 |
+
 ## 15. Decision records
 
 | ADR | Decision | Status |
@@ -570,5 +587,6 @@ dk-agents/
 | [0011](decisions/0011-no-scraping-read-only-brokers.md) | No portal scraping; read-only broker access; no order endpoints | Proposed |
 | [0012](decisions/0012-money-as-decimal.md) | Decimal money; rounding only at declared points | Proposed |
 | [0013](decisions/0013-projects-coupled-only-by-contract.md) | Rubrik ↔ Boligtjek only via versioned JSON contract | Proposed |
+| [0018](decisions/0018-text-only-extraction-for-personal-documents.md) | Personal documents reach a model only as redacted text, never PDF/images | Proposed (research) |
 
 *Decision aid, not tax, legal or mortgage advice.*

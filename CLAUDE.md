@@ -1,7 +1,8 @@
 # dk-agents — working agreement for AI coding agents
 
 This file is read by Claude Code. `AGENTS.md` holds the same content for GitHub Copilot and other agents.
-Architecture: `docs/architecture.md` · Plan: `docs/plan.md` · Decisions: `docs/decisions/`
+**Read `docs/rules.md` before any change: its Part A rules are binding.**
+Architecture: `docs/architecture.md` · Plan: `docs/plan.md` · Decisions: `docs/decisions/` · Research: `docs/research/` · Domain: `docs/domain/` · Lessons: `docs/engineering-playbook.md`
 
 ## Engineering rules (non-negotiable)
 1. Numbers, dates, money, tax and units come from deterministic, tested Python, never from the LLM. LLM output may *refer* to values (`{{fact:id}}`), never state them (ADR-0001).
@@ -13,7 +14,8 @@ Architecture: `docs/architecture.md` · Plan: `docs/plan.md` · Decisions: `docs
 
 ## Architecture guardrails
 - Respect the import contracts in `pyproject.toml` (domain is pure; Rubrik ↮ Boligtjek; layered packages).
-- Only `dk_agents.shared.llm` may call the Anthropic API.
+- Only `dk_agents.shared.llm` may import `anthropic` or `claude_agent_sdk` (the Agent SDK runs a subprocess that would bypass the budget cap).
+- Never send a personal PDF or page image to a model: local text extraction → redaction → text only (ADR-0018).
 - Tax rules, thresholds and rubrik numbers live in versioned YAML with source URL, quote and `status`. Never state a rate or threshold from memory.
 - Money is `Decimal`, never `float`.
 - Unsupported cases → explicit "needs manual review", never a guess.
