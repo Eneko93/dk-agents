@@ -1,0 +1,32 @@
+# --- Personal data: NEVER tracked (handoff rule 6; tests/meta enforces this)
+data/
+eval/rubrik/golden/
+*.duckdb
+*.duckdb.wal
+
+# --- Secrets
+.env
+.env.*
+!.env.example
+
+# --- Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.import_linter_cache/
+dist/
+build/
+*.egg-info/
+
+# --- Files the Claude desktop app saves into this folder
+Claude outputs/
+
+# --- Editors / OS
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db

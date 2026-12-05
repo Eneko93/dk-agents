@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      LLM_MODE: "off"   # CI never calls the API; LLM tests use recorded replays (ADR-0003)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Sync (locked)
+        run: uv sync --locked
+
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Architecture contracts
+        run: uv run lint-imports
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Secret scan (full history)
+        run: docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest git /repo --redact --verbose

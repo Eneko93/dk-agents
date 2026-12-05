@@ -1,0 +1,20 @@
+# Non-secret settings, committed. Secrets go in .env (see .env.example).
+# Environment variables override these (e.g. MODEL_EXTRACT=..., LLM_MODE=live).
+
+# Model aliases: fill in from Anthropic's models page (week 1, Thu). Never hard-code in logic.
+# model_classify = ""   # cheap tier
+# model_extract  = ""   # strong tier
+# model_explain  = ""   # strong tier
+
+monthly_budget_eur = "20"
+llm_mode = "off"        # off | replay | record | live
+eur_per_usd = "0.90"    # VERIFY occasionally; the budget cap is in EUR
+data_dir = "data"
+
+# Prices per million tokens in USD, from Anthropic's pricing page. The gateway REFUSES calls to
+# a model without a price here, because the budget cap can't be enforced otherwise.
+# Record the date you checked:  pricing_verified_on = 2026-12-__
+#
+# [pricing."<model-id>"]
+# input_usd_per_mtok = ""
+# output_usd_per_mtok = ""

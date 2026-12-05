@@ -1,0 +1,56 @@
+"""The walking skeleton end to end (plan §11.1), with the LLM off and with a fake LLM."""
+
+from decimal import Decimal
+
+import pytest
+
+from dk_agents import demo
+from dk_agents.shared.approval import ApprovalLog, NotApprovedError
+from dk_agents.shared.config import Settings
+from dk_agents.shared.llm.gateway import Gateway
+from tests_support import FakeMessages
+
+
+@pytest.fixture
+def settings(tmp_path, monkeypatch) -> Settings:
+    monkeypatch.chdir(tmp_path)
+    return Settings(data_dir=tmp_path / "data")
+
+
+def test_end_to_end_with_llm_off(settings) -> None:
+    result = demo.run(settings)
+
+    # 12,345,678 / 2,450 = 5,039.0522… → 5,039.05 (Claude first wrote 5,038.64 from memory: wrong)
+    assert "12.345.678 kr." in result.report and "5.039,05 kr./m²" in result.report
+    assert "010180-1234" not in result.report + result.pack  # nothing personal leaks
+    assert "Debt per m² (grounded)" in result.pack
+    assert "Decision aid" in result.report
+
+    with pytest.raises(NotApprovedError):
+        demo.export(settings)
+    log = ApprovalLog(settings.data_dir / "approvals" / "log.jsonl")
+    log.decide(result.approval_id, "approve", reason="test")
+    assert demo.export(settings).read_text(encoding="utf-8") == result.report
+
+
+def test_rerun_does_not_duplicate_the_approval_request(settings) -> None:
+    first = demo.run(settings)
+    second = demo.run(settings)
+    assert first.approval_id == second.approval_id
+
+
+def test_llm_prose_with_bare_numbers_is_rejected(settings) -> None:
+    s = settings.model_copy(
+        update={
+            "llm_mode": "live",
+            "model_explain": "m",
+            "eur_per_usd": Decimal("1"),
+            "pricing": {
+                "m": {"input_usd_per_mtok": Decimal(3), "output_usd_per_mtok": Decimal(15)}
+            },
+        }
+    )
+    fake = FakeMessages(text="The debt is about 12 million kroner.")
+    result = demo.run(s, Gateway(s, client=fake))
+    assert "rejected" in result.llm_note
+    assert "about 12 million" not in result.report

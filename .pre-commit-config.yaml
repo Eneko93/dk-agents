@@ -1,0 +1,40 @@
+# Install once:  uv run pre-commit install
+# Run on all files:  uv run pre-commit run --all-files
+#
+# ruff and import-linter run as local hooks through uv, so their versions come from uv.lock
+# (one source of truth, no separate hook pins to keep in sync).
+# gitleaks runs your installed binary. On Windows:  winget install Gitleaks.Gitleaks
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secret scan)
+        entry: gitleaks git --pre-commit --redact --staged --verbose
+        language: system
+        pass_filenames: false
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+      - id: lint-imports
+        name: import-linter (architecture contracts)
+        entry: uv run lint-imports
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: no-data-files
+        name: block anything under data/
+        entry: "Files under data/ must never be committed"
+        language: fail
+        files: ^data/
