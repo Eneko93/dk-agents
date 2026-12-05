@@ -70,7 +70,7 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 | Review gateway + Agent SDK runner; first live call | **E** (Thu) | Answers in learning log | Ledger shows real € cost; second call is a cache hit |
 | Review redaction v1 + evidence/approvals | **E** (Fri) | Answers in learning log | You signed off one redaction diff |
 | Flex Query set up (Trades, OpenPositions, CashTransactions, CorporateActions, FinancialInstrumentInformation, ConversionRates; **not** Symbol Summary/Asset Class/Orders) + 2025 XML into `DATA_DIR` | **E** (Sun, home) | Raw XML stored | File in `DATA_DIR\rubrik\raw` |
-| E-mail emo-info@ens.dk for EMOData access; download the 2 Sikkerhedsstyrelsen example reports to `eval/boligtjek/public/` | **E** (Sun) | Request sent; PDFs in repo | — |
+| ✅ E-mail emo-info@ens.dk for EMOData access (sent 5 Dec) · download the 2 Sikkerhedsstyrelsen example reports to `eval/boligtjek/public/` | **E** | PDFs in repo | — |
 | Accept/reject ADRs (incl. revised 0002/0003/0004 and new 0018); draft D2, D4, D5, D6 | **E** (Mon + Sun) | Signed ADRs | Each has one written reason |
 | As-is process maps (both projects, minutes per step) | **E** (Sun) | `docs/process-maps/` | Baseline minutes written down |
 
@@ -144,7 +144,7 @@ Data rule: anything touching `DATA_DIR` (statements, tokens, listings) happens o
 | Thu | 1 | Review gateway + Agent SDK runner (`docs/reviews/week1-review.md`); first live call | Ledger shows a real € cost; second call is a cache hit |
 | Fri | 1 | Review redaction v1 + evidence/approvals; sign off a redaction diff on the public tilstandsrapport | One `redaction_diff` approval in the log |
 | Sat | 0 | Off | — |
-| Sun | 2 | (a) 20′ Flex Query + 2025 XML → `DATA_DIR` · (b) 10′ EMOData e-mail + download 2 example PDFs · (c) 40′ draft D2/D4/D5/D6 + accept/reject remaining ADRs · (d) 20′ as-is process maps · (e) 30′ recall + Life Planning handoff | ADRs signed; maps drafted; recall scored |
+| Sun | 2 | (a) 20′ Flex Query + 2025 XML → `DATA_DIR` · (b) 10′ download 2 example PDFs if not done (EMOData e-mail ✅ 5 Dec) · (c) 40′ draft D2/D4/D5/D6 + accept/reject remaining ADRs · (d) 20′ as-is process maps · (e) 30′ recall + Life Planning handoff | ADRs signed; maps drafted; recall scored |
 
 **Stop rule (end of Wed):** if `money.py` isn't green, Thu's live call moves to Sun (c), and the D-ADRs move to Mon of week 2.
 
