@@ -5,6 +5,7 @@ from dk_agents.shared.domain.evidence import (
     UngroundedError,
     calc,
     doc_span,
+    human_decision,
     rule_ref,
 )
 from dk_agents.shared.report.evidence_pack import evidence_pack
@@ -41,7 +42,8 @@ def test_parents_must_exist_first() -> None:
 
 def test_grounding() -> None:
     g, q, r, c, c_with_rule = _graph()
-    assert g.is_grounded(q) and g.is_grounded(c)
+    assert g.is_grounded(q)
+    assert g.is_grounded(c)
     assert not g.is_grounded(r)  # a rule alone is not a source of a figure
     assert not g.is_grounded(c_with_rule)  # rule leaf: v0 counts rules as non-grounding leaves
     with pytest.raises(UngroundedError):
@@ -69,3 +71,10 @@ def test_evidence_pack_marks_ungrounded_figures() -> None:
     assert "Debt per m² (grounded)" in pack
     assert "NOT GROUNDED" in pack
     assert '"12.345.678 kr."' in pack
+
+
+def test_human_decision_is_a_grounding_source() -> None:
+    g = EvidenceGraph()
+    h = g.add(human_decision("ab12cd34", original="12.345.678 kr.", edited="12.354.678 kr."))
+    c = g.add(calc("f", "x", (h,), "v0"))
+    assert g.is_grounded(c)

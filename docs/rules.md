@@ -25,7 +25,7 @@
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
 | A2.1 | **Never send a personal PDF or page image to any model.** Native PDF and vision input send unredacted pixels. Extract text locally (pymupdf; `ocrmypdf -l dan` for scans), redact, then send **text only**. | Image input bypasses redaction (research §6) | ADR-0018; gateway accepts only `RedactedText` **[enforced]** |
-| A2.2 | Redaction = regex (CPR, e-mail, phone, account numbers) + local Danish NER (DaCy) + an allowlist of public entities. Before the **first** API call per document, Eneko signs off a redaction diff (`dk redact --show-diff`). | NER alone misses names (DaCy person F1 ≈ 0.74–0.86 across domains) | Redaction-diff approval type (week 1) |
+| A2.2 | Redaction = regex (CPR, e-mail, phone, account numbers) + local Danish NER (DaCy) + an allowlist of public entities. Before the **first** API call per document, Eneko signs off a redaction diff (`dk redact diff <pdf> --request-approval`, then `dk approve decide`). Originals are shown only in an interactive terminal. | NER alone misses names (DaCy person F1 ≈ 0.74–0.86 across domains) | Redaction-diff approval type (week 1) |
 | A2.3 | Third parties' data (sellers, board members, agents) is redacted too, even for personal use. | Their data isn't yours to send | Same as A2.2 |
 | A2.4 | Personal files live in `DATA_DIR` **outside the repo**; `data/` is gitignored as a fallback. | Neither git nor any tool with repo access can reach them | `.env` `DATA_DIR`; meta-test **[enforced]** |
 | A2.5 | Never paste personal documents, CPR numbers, account numbers or e-mail addresses into any chat (claude.ai, Claude Code, Copilot). | Prompts are data leaving the machine | Habit + Claude Code deny rules |

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 
+from dk_agents.errors import DkError
 from dk_agents.shared.domain.evidence import EvidenceGraph
 
 REF = re.compile(r"\{\{ev:(?P<id>[0-9a-f]{16})\}\}")
@@ -18,8 +19,8 @@ _ALLOWED = re.compile(r"\b(19|20)\d{2}\b")
 _DIGIT_RUN = re.compile(r"\d[\d.,]*")
 
 
-class RenderError(ValueError):
-    pass
+class RenderError(DkError, ValueError):
+    """A reference is unknown or has no formatted value."""
 
 
 def render(template: str, values: Mapping[str, str], graph: EvidenceGraph) -> str:
@@ -37,5 +38,5 @@ def render(template: str, values: Mapping[str, str], graph: EvidenceGraph) -> st
 
 def unreferenced_digits(prose: str) -> list[str]:
     """Digit runs in prose that aren't inside a {{ev:...}} reference or on the allow-list."""
-    stripped = REF.sub("", _ALLOWED.sub("", prose))
+    stripped = _ALLOWED.sub("", REF.sub("", prose))  # drop references first, then years
     return _DIGIT_RUN.findall(stripped)

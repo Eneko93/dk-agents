@@ -10,7 +10,13 @@ dependencies = [
     "typer>=0.29",
     "structlog>=26.1",
     "anthropic>=2.17.0",
+    "claude-agent-sdk>=0.2.190",
+    "pymupdf>=2.2",
 ]
+
+[project.optional-dependencies]
+# Local Danish NER for redaction (rule A2.2). Large: pulls in spaCy and a transformer runtime.
+ner = ["dacy>=2.10"]
 
 [project.scripts]
 dk = "dk_agents.cli:app"
@@ -22,6 +28,7 @@ dev = [
     "ruff>=0.17",
     "import-linter>=2.17",
     "pre-commit>=4.7",
+    "mypy>=2.4.1",
 ]
 
 [build-system]
@@ -46,11 +53,41 @@ select = [
     "SIM",          # simplifications
     "DTZ",          # no naive datetimes: dates matter for tax years
     "S",            # bandit security checks
+    "BLE",          # no blind `except Exception` without a reason
+    "N",            # naming conventions
+    "C4",           # comprehensions
+    "PIE", "RET",   # small simplifications, clear returns
+    "PTH",          # pathlib over os.path
+    "PT",           # pytest style
+    "T20",          # no print(): use typer.echo or the logger
+    "ERA",          # no commented-out code
+    "PERF",         # performance anti-patterns
     "RUF",
 ]
 
+[tool.ruff.lint.flake8-bugbear]
+# Typer declares CLI parameters as defaults; that is the intended pattern.
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603", "S607"]  # asserts and subprocess calls are fine in tests
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["pymupdf", "pymupdf.*", "dacy", "spacy"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# PyMuPDF ships without complete type hints
+module = ["dk_agents.shared.docs.reader"]
+disallow_untyped_calls = false
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
@@ -83,7 +120,7 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "C2 Only the gateway talks to the Anthropic API"
+name = "C2 Only the gateway talks to the Anthropic API or the Agent SDK"
 type = "forbidden"
 source_modules = [
     "dk_agents.cli",
@@ -100,8 +137,9 @@ source_modules = [
     "dk_agents.shared.store",
     "dk_agents.shared.report",
 ]
-forbidden_modules = ["anthropic"]
+forbidden_modules = ["anthropic", "claude_agent_sdk"]
 # Reaching the API *through* the gateway is the intended path; importing it directly isn't.
+# The Agent SDK is included because it runs its own subprocess and would bypass the budget cap.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

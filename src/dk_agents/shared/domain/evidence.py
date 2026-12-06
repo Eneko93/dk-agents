@@ -13,6 +13,8 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from dk_agents.errors import DkError
+
 Kind = Literal["source_record", "doc_span", "rule_ref", "calc", "human_decision"]
 GROUNDING_KINDS: frozenset[Kind] = frozenset({"source_record", "doc_span", "human_decision"})
 
@@ -67,8 +69,15 @@ def calc(function: str, output: str, inputs: tuple[str, ...], code_version: str)
     )
 
 
-class UngroundedError(ValueError):
-    pass
+def human_decision(approval_id: str, original: str | None, edited: str) -> Evidence:
+    """A value a human confirmed or corrected (e.g. at gate #1)."""
+    return Evidence(
+        "human_decision", {"approval_id": approval_id, "original": original, "edited": edited}
+    )
+
+
+class UngroundedError(DkError, ValueError):
+    """A figure's lineage doesn't end in sources only."""
 
 
 class EvidenceGraph:

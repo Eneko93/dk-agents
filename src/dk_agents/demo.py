@@ -1,4 +1,4 @@
-"""Walking skeleton (plan §11.1): one thin path through every shared component.
+"""Walking skeleton (plan §11.1): one thin path through every shared component.  synthetic-pii-ok
 
 synthetic page → redact → quotes checked against the page → evidence (DocSpan → Calc)
 → optional LLM prose with references (gateway) → render → evidence pack → approval → export
@@ -14,6 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from dk_agents import DISCLAIMER
+from dk_agents.errors import DkError
 from dk_agents.shared.approval import ApprovalLog, content_sha256
 from dk_agents.shared.config import Settings
 from dk_agents.shared.domain.evidence import EvidenceGraph, calc, doc_span
@@ -42,8 +43,8 @@ SUMMARY_TASK = LlmTask(
 )
 
 
-class QuoteMismatchError(ValueError):
-    pass
+class QuoteMismatchError(DkError, ValueError):
+    """A quote the demo relies on isn't on the page."""
 
 
 @dataclass(frozen=True)
@@ -52,7 +53,7 @@ class DemoResult:
     pack: str
     report_path: Path
     pack_path: Path
-    approval_id: str | None
+    approval_id: str | None  # None when this exact report is already approved
     llm_note: str
 
 
@@ -137,28 +138,33 @@ def build(settings: Settings, gateway: Gateway | None = None) -> tuple[str, str,
 
 def run(settings: Settings, gateway: Gateway | None = None) -> DemoResult:
     report, pack, llm_note = build(settings, gateway)
-    out = settings.data_dir / "demo"
+    out = settings.demo_dir
     out.mkdir(parents=True, exist_ok=True)
     report_path, pack_path = out / "report.md", out / "evidence_pack.md"
     report_path.write_text(report, encoding="utf-8")
     pack_path.write_text(pack, encoding="utf-8")
-
-    log = ApprovalLog(settings.data_dir / "approvals" / "log.jsonl")
-    sha = content_sha256(report)
-    already = [r for r in log.pending() if r.content_sha256 == sha]
-    approval_id = (
-        already[0].id
-        if already
-        else log.request(ITEM_TYPE, report, summary="Walking-skeleton demo report").id
+    return DemoResult(
+        report, pack, report_path, pack_path, _approval_id(settings, report), llm_note
     )
-    return DemoResult(report, pack, report_path, pack_path, approval_id, llm_note)
+
+
+def _approval_id(settings: Settings, report: str) -> str | None:
+    """Reuse a pending request for the same content; None if it's already approved."""
+    approvals = ApprovalLog(settings.approvals_path)
+    if approvals.is_approved(ITEM_TYPE, report):
+        return None
+    sha = content_sha256(report)
+    for req in approvals.pending():
+        if req.content_sha256 == sha:
+            return req.id
+    return approvals.request(ITEM_TYPE, report, summary="Walking-skeleton demo report").id
 
 
 def export(settings: Settings, gateway: Gateway | None = None) -> Path:
     """Export only if this exact report content was approved."""
     report, _, _ = build(settings, gateway)
-    ApprovalLog(settings.data_dir / "approvals" / "log.jsonl").assert_approved(ITEM_TYPE, report)
-    target = settings.data_dir / "demo" / "exported" / "report.md"
+    ApprovalLog(settings.approvals_path).assert_approved(ITEM_TYPE, report)
+    target = settings.demo_dir / "exported" / "report.md"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(report, encoding="utf-8")
     return target

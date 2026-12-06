@@ -1,11 +1,10 @@
-"""`dk rubrik ...`: IBKR + Saxo → Danish tax figures (week 2 onwards)."""
+"""`dk rubrik ...` (week 2 onwards)."""
 
 import typer
 
-app = typer.Typer(
-    help="Rubrik: broker statements → audited Danish tax figures.",
-    no_args_is_help=True,
-)
+from dk_agents.shared.cli_support import new_app
+
+app = new_app("Rubrik: broker statements → audited Danish tax figures.")
 
 
 @app.command()

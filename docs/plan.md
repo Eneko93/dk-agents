@@ -63,9 +63,9 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 | Task | Owner | Deliverable | Done when |
 |---|---|---|---|
 | ✅ Scaffold, CI, contracts C1–C4, gateway v0, redaction v0, evidence, approvals, `dk demo` | C (5 Dec) | 40 tests, pushed | CI green |
-| Agent SDK behind the gateway: `gateway/agent_runner.py`, C2 extended to `claude_agent_sdk`, reserve `max_budget_usd` + one response, reconcile `total_cost_usd` | C (by Wed) | Runner + tests with a fake SDK | import-linter breaks on a direct SDK import |
-| Ledger fields → OTel GenAI names | C (by Wed) | Migrated ledger schema | Tests green |
-| Redaction v1: pymupdf page/line extraction, `ocrmypdf -l dan` fallback, DaCy NER + allowlist, `dk redact --show-diff`, approval type `redaction_diff`; CPR-grep fixture test | C (by Thu) | Redaction diff on the public tilstandsrapport | Diff shown; no CPR in fixtures (CI) |
+| ✅ Agent SDK behind the gateway: `shared/llm/agent_runner.py`, C2 extended to `claude_agent_sdk`, reserve `max_budget_usd` + one response, reconcile `total_cost_usd` | C (5 Dec) | Runner + 9 tests with a fake SDK | import-linter breaks on a direct SDK import ✅ |
+| ✅ Ledger fields → OTel GenAI names (legacy lines still readable) | C (5 Dec) | `ledger.py` | Tests green ✅ |
+| ✅ Redaction v1: pymupdf page/line extraction, `ocrmypdf -l dan` fallback (pages flagged if not installed), patterns + role heuristics + known names + optional DaCy NER (`--extra ner`) + allowlist, `dk redact diff --request-approval` (originals only to a TTY), `redaction_diff` sign-off gate; fixture PII test | C (5 Dec) | 145 tests total | Fixture PII test fails on a planted e-mail ✅ |
 | `money.py`: **failing tests first**, then implementation + 2 properties | **E** (Tue/Wed) | `shared/domain/money.py` | Hand-derived values pass |
 | Review gateway + Agent SDK runner; first live call | **E** (Thu) | Answers in learning log | Ledger shows real € cost; second call is a cache hit |
 | Review redaction v1 + evidence/approvals | **E** (Fri) | Answers in learning log | You signed off one redaction diff |

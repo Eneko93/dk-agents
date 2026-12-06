@@ -61,3 +61,30 @@ def test_cli_decide_refuses_without_a_terminal(tmp_path, monkeypatch) -> None:
     result = CliRunner().invoke(app, ["approve", "decide", req.id, "--decision", "approve"])
     assert result.exit_code == 2
     assert "interactive terminal" in result.output
+
+
+def test_malformed_log_line_is_a_clear_chain_error(log) -> None:
+    log.request("report", "x", summary="r")
+    with log.path.open("a", encoding="utf-8") as f:
+        f.write("{not json\n")
+    with pytest.raises(ChainBrokenError, match="line 2 is not valid JSON"):
+        log.verify_chain()
+
+
+def test_edit_does_not_approve_the_original(log) -> None:
+    req = log.request("report", "v1", summary="r")
+    log.decide(req.id, "edit", reason="debt figure wrong", edited_value="v2")
+    assert not log.is_approved("report", "v1")
+
+
+def test_decided_by_defaults_to_the_os_user(log) -> None:
+    req = log.request("report", "x", summary="r")
+    log.decide(req.id, "approve", reason="ok")
+    last = json.loads(log.path.read_text(encoding="utf-8").splitlines()[-1])
+    assert last["decided_by"]
+
+
+def test_every_decision_needs_a_reason(log) -> None:
+    req = log.request("report", "x", summary="r")
+    with pytest.raises(ValueError, match="reason"):
+        log.decide(req.id, "approve", reason="  ")

@@ -1,4 +1,4 @@
-"""Gateway behaviour with a fake client: no network, no key, no cost."""
+"""Gateway behaviour with a fake client: no network, no key, no cost.  synthetic-pii-ok"""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -73,14 +73,17 @@ def test_successful_call_is_logged_with_exact_decimal_cost(settings) -> None:
     # 1000 in x $3/M + 50 out x $15/M = $0.003 + $0.00075 = $0.00375
     assert result.cost_eur == Decimal("0.00375")
     [entry] = gw.ledger.entries()
-    assert entry.cost_eur == "0.00375" and entry.task == "demo" and entry.purpose == "unit test"
+    assert entry.cost_eur == "0.00375"
+    assert entry.task == "demo"
+    assert entry.purpose == "unit test"
 
 
 def test_second_identical_call_is_a_free_cache_hit(settings) -> None:
     gw, fake = make(settings)
     gw.complete(TASK, redact("same input"), purpose="test")
     again = gw.complete(TASK, redact("same input"), purpose="test")
-    assert again.cache_hit and again.cost_eur == 0
+    assert again.cache_hit
+    assert again.cost_eur == 0
     assert len(fake.calls) == 1
     assert [e.cache_hit for e in gw.ledger.entries()] == [False, True]
 

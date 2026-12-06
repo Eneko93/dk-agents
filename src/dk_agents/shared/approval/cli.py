@@ -1,23 +1,32 @@
-"""`dk approve ...`: list and show are open to anyone; decide needs a human at a terminal."""
+"""`dk approve ...`: anyone can list and verify; only a human at a terminal decides (ADR-0007)."""
 
 from __future__ import annotations
 
 import sys
-from pathlib import Path
+from enum import StrEnum
 
 import typer
 
 from dk_agents.shared.approval import ApprovalLog
+from dk_agents.shared.cli_support import friendly_errors, new_app
 from dk_agents.shared.config import Settings
+from dk_agents.shared.log import get_logger
 
-app = typer.Typer(help="Approval gate: review and decide pending items.", no_args_is_help=True)
+app = new_app("Approval gate: review and decide pending items.")
+log = get_logger(__name__)
+
+
+class Choice(StrEnum):
+    approve = "approve"
+    reject = "reject"
 
 
 def _log() -> ApprovalLog:
-    return ApprovalLog(Path(Settings().data_dir) / "approvals" / "log.jsonl")
+    return ApprovalLog(Settings().approvals_path)
 
 
 @app.command("list")
+@friendly_errors
 def list_pending() -> None:
     """List pending approval requests."""
     pending = _log().pending()
@@ -28,6 +37,7 @@ def list_pending() -> None:
 
 
 @app.command()
+@friendly_errors
 def verify() -> None:
     """Check the approval log's hash chain."""
     _log().verify_chain()
@@ -35,28 +45,30 @@ def verify() -> None:
 
 
 @app.command()
+@friendly_errors
 def decide(
     request_id: str,
-    decision: str = typer.Option(..., help="approve | reject"),
-    reason: str = typer.Option("", help="Why (recorded in the log)"),
+    decision: Choice = typer.Option(..., help="approve or reject"),
+    reason: str = typer.Option("", help="Why (required; prompted if missing)"),
 ) -> None:
-    """Record a decision. Requires an interactive terminal: agents can't approve (ADR-0007)."""
+    """Record a decision. Refused unless run in an interactive terminal (agents can't approve)."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         typer.echo("Refused: decisions need an interactive terminal (a human).", err=True)
         raise typer.Exit(code=2)
-    if decision not in ("approve", "reject"):
-        typer.echo("decision must be 'approve' or 'reject'", err=True)
-        raise typer.Exit(code=2)
-    log = _log()
-    req = log.get(request_id)
+    approvals = _log()
+    req = approvals.get(request_id)
     if req is None:
         typer.echo(f"No request {request_id}", err=True)
         raise typer.Exit(code=1)
+
     typer.echo(f"{req.item_type}: {req.summary}\ncontent sha256: {req.content_sha256}")
-    expected = f"{decision.upper()} {req.content_sha256[:8]}"
-    typed = typer.prompt(f"Type '{expected}' to confirm")
-    if typed.strip() != expected:
+    expected = f"{decision.value.upper()} {req.content_sha256[:8]}"
+    if typer.prompt(f"Type '{expected}' to confirm").strip() != expected:
         typer.echo("Confirmation didn't match. Nothing recorded.", err=True)
         raise typer.Exit(code=1)
-    log.decide(request_id, decision, reason=reason)  # type: ignore[arg-type]
-    typer.echo(f"Recorded: {decision} {request_id}")
+    while not reason.strip():
+        reason = typer.prompt("Reason (recorded in the log)")
+
+    approvals.decide(request_id, decision.value, reason=reason)
+    log.info("approval.decision", request_id=request_id, decision=decision.value)
+    typer.echo(f"Recorded: {decision.value} {request_id}")

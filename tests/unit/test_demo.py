@@ -1,5 +1,7 @@
 """The walking skeleton end to end (plan §11.1), with the LLM off and with a fake LLM."""
 
+# synthetic-pii-ok: fixtures below are invented
+
 from decimal import Decimal
 
 import pytest
@@ -21,7 +23,8 @@ def test_end_to_end_with_llm_off(settings) -> None:
     result = demo.run(settings)
 
     # 12,345,678 / 2,450 = 5,039.0522… → 5,039.05 (Claude first wrote 5,038.64 from memory: wrong)
-    assert "12.345.678 kr." in result.report and "5.039,05 kr./m²" in result.report
+    assert "12.345.678 kr." in result.report
+    assert "5.039,05 kr./m²" in result.report
     assert "010180-1234" not in result.report + result.pack  # nothing personal leaks
     assert "Debt per m² (grounded)" in result.pack
     assert "Decision aid" in result.report
@@ -54,3 +57,12 @@ def test_llm_prose_with_bare_numbers_is_rejected(settings) -> None:
     result = demo.run(s, Gateway(s, client=fake))
     assert "rejected" in result.llm_note
     assert "about 12 million" not in result.report
+
+
+def test_rerun_after_approval_creates_no_new_request(settings) -> None:
+    first = demo.run(settings)
+    log = ApprovalLog(settings.approvals_path)
+    log.decide(first.approval_id, "approve", reason="test")
+    again = demo.run(settings)
+    assert again.approval_id is None
+    assert log.pending() == []

@@ -36,3 +36,15 @@ def test_secrets_never_appear_in_repr(isolated, monkeypatch) -> None:
     assert "sk-ant-should-not-leak" not in repr(s)
     assert s.anthropic_api_key is not None
     assert s.anthropic_api_key.get_secret_value() == "sk-ant-should-not-leak"
+
+
+@pytest.mark.parametrize("field", ["monthly_budget_eur", "eur_per_usd"])
+def test_money_settings_must_be_positive(isolated, field) -> None:
+    with pytest.raises(ValueError, match="greater than 0"):
+        Settings(**{field: Decimal(0)})
+
+
+def test_paths_derive_from_data_dir(isolated) -> None:
+    s = Settings(data_dir=isolated / "d")
+    assert s.ledger_path == isolated / "d" / "logs" / "llm_calls.jsonl"
+    assert s.approvals_path.parent.name == "approvals"

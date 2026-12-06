@@ -23,10 +23,20 @@ Architecture: `docs/architecture.md` · Plan: `docs/plan.md` · Decisions: `docs
 ## Definition of done for any change
 ```
 uv run ruff check . && uv run ruff format --check .
+uv run mypy                # strict type checking of src/
 uv run lint-imports
 uv run pytest -q
 ```
-All three must pass. Add a line to `docs/learning-log.md` when a new concept was used.
+All four must pass. Add a line to `docs/learning-log.md` when a new concept was used.
+
+## Code style
+- Small functions with one job; module docstring says what the module is for and how data flows.
+- Raise a `DkError` subclass for expected failures (clear message, no traceback in the CLI);
+  let real bugs raise normally.
+- Log events with `get_logger(__name__)` and dotted names (`llm.call`); never log prompt or
+  document text. Run `dk -v ...` to see INFO logs, `dk --debug ...` for tracebacks.
+- File locations come from `Settings` properties (`ledger_path`, `approvals_path`, ...).
+- Typer apps are created with `new_app()` (no local variables in tracebacks).
 
 ## Outputs
 Every report or exported file carries: *Decision aid, not tax, legal or mortgage advice.*

@@ -1,6 +1,9 @@
 """Test helpers shared across test files (not collected as tests)."""
 
+from pathlib import Path
 from types import SimpleNamespace
+
+import pymupdf
 
 
 class FakeMessages:
@@ -19,3 +22,15 @@ class FakeMessages:
                 cache_creation_input_tokens=0,
             ),
         )
+
+
+def make_pdf(path: Path, pages: list[list[str]]) -> Path:
+    """Write a simple PDF: one inner list of lines per page; an empty list = blank page."""
+    doc = pymupdf.open()
+    for lines in pages:
+        page = doc.new_page()
+        for i, text in enumerate(lines):
+            page.insert_text((72, 72 + 16 * i), text, fontsize=11)
+    doc.save(path)
+    doc.close()
+    return path

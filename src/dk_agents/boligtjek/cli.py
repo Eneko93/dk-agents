@@ -1,11 +1,10 @@
-"""`dk bolig ...`: listing documents → cited red-flag report (week 3 onwards)."""
+"""`dk bolig ...` (week 3 onwards)."""
 
 import typer
 
-app = typer.Typer(
-    help="Boligtjek: listing documents → cited red-flag report.",
-    no_args_is_help=True,
-)
+from dk_agents.shared.cli_support import new_app
+
+app = new_app("Boligtjek: listing documents → cited red-flag report.")
 
 
 @app.command()
