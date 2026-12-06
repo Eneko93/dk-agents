@@ -1,6 +1,8 @@
 # ADR-0002 — Orchestration (handoff D1): plain SDK for Rubrik, Agent SDK subagents for Boligtjek
 
-**Status** Proposed (revised 2026-12-04 and 2026-12-05 after research; confirm after the week-3 spike) · **Accepted by Eneko on** ____
+**Status** Accepted (week-3 spike still confirms the Boligtjek part) · **Accepted by Eneko on** 2026-12-06
+
+**Eneko's reason:** Start simple: Rubrik's path is fixed, so a workflow. Boligtjek's subagents read different documents in parallel with separate contexts, and building them is a deliberate learning goal; scale up only if needed. Honest note: a parallel workflow would also work; the fallback and the "> 3× plain-SDK cost" revisit trigger stay.
 
 ## Context
 "Building effective agents" separates *workflows* (code-defined paths with LLM steps) from *agents* (the model directs its own process). Rubrik's path is fixed and mostly deterministic. Boligtjek's document reading benefits from delegation: different document families, different expertise, isolated contexts.

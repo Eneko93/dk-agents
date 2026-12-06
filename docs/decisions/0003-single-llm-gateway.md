@@ -1,6 +1,10 @@
 # ADR-0003 — One LLM gateway for every call
 
-**Status** Proposed (revised 2026-12-05 after research) · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Accepted, with one addition · **Date** 2026-12-04 · **Accepted by Eneko on** 2026-12-06
+
+**Eneko's reason:** No budget overshoot, every call logged, and a cost estimate I can see per run and per month.
+
+**Addition (accepted 6 Dec):** Agent SDK costs are client-side estimates, not billing data (Agent SDK cost-tracking docs). Ledger entries from `agent_runner` are marked as estimates, and the ledger is compared with the Anthropic console once a month. Implement during the week-1 gateway review.
 
 ## Context
 Four obligations apply to every model call: redact first, stay under a hard monthly budget, log cost and purpose, and stay reproducible and testable offline. Scattered calls make each obligation a code-review hope.

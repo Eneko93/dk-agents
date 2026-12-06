@@ -1,6 +1,8 @@
 # ADR-0018 — Personal documents reach a model only as redacted text, never as PDF or images
 
-**Status** Proposed (from the 5 Dec research) · **Date** 2026-12-05 · **Accepted by Eneko on** ____
+**Status** Accepted · **Date** 2026-12-05 · **Accepted by Eneko on** 2026-12-06
+
+**Eneko's reason:** Privacy first, token cost second. Nothing personal goes to Claude; I'd rather do extra local work (OCR, redaction, diff sign-off) than lose privacy.
 
 ## Context
 Claude can read PDFs natively and via vision. That path sends **page images**, so names, CPR numbers and addresses in the pixels reach the API even if our text redaction worked perfectly. Citations also only work on extractable text: Claude can't cite a scanned PDF with no text layer. Listing documents contain third parties' personal data (sellers, board members, agents).
