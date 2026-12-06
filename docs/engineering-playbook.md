@@ -17,6 +17,9 @@
 | P6 | **Workflow before agent.** Use an agent only where the path can't be known in advance or delegation is real; say why the rest isn't one. | Cheaper, testable, and the honest answer is the senior signal | Anthropic, *Building effective agents* |
 | P7 | **A control only counts once you've watched it fail.** Every guard gets a negative test. | Three guards in dk-agents silently didn't run at first (§6) | dk-agents |
 | P8 | **Personal data never leaves the machine unredacted, and never enters the repo or a chat.** | Privacy by construction, not by memory | dk-agents |
+| P9 | **Before calling two sources a conflict, ask which context each describes.** Key the data by that context. | Both can be right (Danish vs foreign depot rubrik numbers) | dk-agents Rubrik, 6 Dec |
+| P10 | **Separate "is it correct?" from "is it law?"** Rules carry `status` (verified) and `legal_status` (enacted/proposed); proposed values run only as named scenarios. | Tax law changes mid-project | dk-agents Rubrik, 6 Dec |
+| P11 | **Descope by default; gate stretch work on the test of record.** | Research sized Rubrik's written scope at 20–30 h vs ~9 h available | dk-agents Rubrik, 6 Dec |
 
 ---
 
@@ -35,7 +38,8 @@
 | **Restricted subagents** | Agent SDK subagents get only custom in-process MCP tools (redacted text in, validated submissions out); no file/shell/web tools | Main prompt-injection defence for document agents |
 | **Lineage you can export** | Keep an internal content-addressed graph; export W3C PROV-JSON for standards-literate evidence (OpenLineage is too coarse for line-level provenance) | `dk lineage export` |
 | **Ledger in OTel GenAI names** | `gen_ai.request.model`, `gen_ai.usage.input_tokens`, … so cost data can go to any OTel backend later | Ledger schema |
-| **Reuse parsers, keep raw** | Use maintained parsers (e.g. `ibflex`) pinned, and keep the raw input content-addressed so you can re-parse | Raw store |
+| **Reuse parsers, not their clients; keep raw** | Use maintained parsers (e.g. `ibflex`) pinned, as parsers only (its bundled client pointed at an outdated IBKR host); keep the raw input content-addressed so you can re-parse | Raw store |
+| **Central-bank FX by default** | Store each rate with its source and the source file's hash; broker rates are a cross-check | `fx_rates` table |
 | **Data outside the repo** | `DATA_DIR` points outside the repo folder; `data/` gitignored only as a fallback | Neither git nor any tool with repo access can reach it |
 
 ---
@@ -99,6 +103,7 @@
 | Remote/agent tools refuse `.pre-commit-config.yaml`, `.github/workflows/*`, `.claude/*` | Files that make tools run code are protected | Place them by hand: a good safeguard, not a bug |
 | Hook versions drift from the project's | Pinned `rev:` per hook repo | Run ruff/import-linter as `language: system` hooks via `uv run` so `uv.lock` is the single source of truth |
 | Started PowerShell in `C:\WINDOWS\system32` | Admin shell | Use a normal shell for dev work |
+| Dotless `pre-commit-config.yaml` committed **again** (6 Dec); hooks ran from the old file, so the new mypy hook silently never ran | Browser download drops the dot; a new file name doesn't replace the old one | `Move-Item -Force pre-commit-config.yaml .pre-commit-config.yaml`; guard: meta-test asserting the dotted file exists, contains every expected hook, and no dotless copy exists |
 
 ---
 
@@ -124,6 +129,7 @@
 | 1 | Claude computed 12,345,678 / 2,450 as 5,038.64; the Python test showed 5,039.05 → why numbers come from code | dk-agents, 5 Dec, `tests/unit/test_demo.py` | Matching AI to the right step; testing discipline |
 | 3 | The handoff's tilstandsrapport scale (K0–K3/UN) had been replaced in Oct 2020; checking the primary source (Sikkerhedsstyrelsen) before encoding caught it | dk-agents, 5 Dec, `docs/domain/ejerlejlighed.md` | Governance: rules verified against primary sources, not memory |
 | 2 | Three guards silently didn't run (pre-commit filename, gitleaks PATH, copied venv) until each was made to fail on purpose | dk-agents, 5 Dec | Governance that executes, not governance on paper |
+| 4 | Rubrik numbers 66/38 vs 454/375/422 looked like a conflict; both were right for different depot types | dk-agents Rubrik, 6 Dec | Data readiness: context before conclusions |
 
 ---
 

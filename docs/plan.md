@@ -51,9 +51,11 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 | **Buffer** | Held in weeks 4 and 5 (Christmas/New Year) | — | **4** | — |
 | **Could** | Andel track · renovation cost ranges · explainer agent · LLM prose reviewer · Docling (2 h time-box) · Azure DI on public docs · promptfoo · demo videos beyond the Copilot one · Streamlit | — | — | — |
 
+**Rubrik revised (6 Dec, research `docs/research/2026-12-06-rubrik-research.md`):** output per country on form 04.012 (454/375/422/452/496/490 + 66), Saxo = reconciliation, 1 July acquisition report added, `legal_status: enacted/proposed` for 2027, Nationalbank FX default, LLM classifier → Should (human queue first), Flex client/MCP/PROV → stretch. **Rubrik now runs in its own project chat** from `docs/rubrik-handoff.md`; that chat owns `rubrik/`, `money.py`, `shared/rules/`, `shared/store/` (decided 6 Dec).
+
 **Scope decision (Eneko, 5 Dec): ejerlejlighed first.** The ejer track is the MVP; andel is Could. Domain reference: `docs/domain/ejerlejlighed.md`. Binding rules: `docs/rules.md`.
 
-**Cut order if behind:** buffer → PROV export → Saxo (use Saxo's reported figures) → MCP server (CLI only) → MAF mapping shortened → down-payment planner (manual cash figure). **Never cut:** golden test, rule verification, quote validation, approvals, redaction diff, evals.
+**Cut order if behind:** buffer → PROV export → MCP server (CLI only) → Flex v3 client (manual XML) → LLM classifier (human queue) → Saxo reconciliation (trust pre-filled) → MAF mapping shortened → down-payment planner (manual cash figure). **Never cut:** golden test, rule verification, quote validation, approvals, redaction diff, evals.
 
 ---
 
@@ -69,7 +71,7 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 | `money.py`: **failing tests first**, then implementation + 2 properties | **E** (Tue/Wed) | `shared/domain/money.py` | Hand-derived values pass |
 | Review gateway + Agent SDK runner; first live call | **E** (Thu) | Answers in learning log | Ledger shows real € cost; second call is a cache hit |
 | Review redaction v1 + evidence/approvals | **E** (Fri) | Answers in learning log | You signed off one redaction diff |
-| Flex Query set up (Trades, OpenPositions, CashTransactions, CorporateActions, FinancialInstrumentInformation, ConversionRates; **not** Symbol Summary/Asset Class/Orders) + 2025 XML into `DATA_DIR` | **E** (Sun, home) | Raw XML stored | File in `DATA_DIR\rubrik\raw` |
+| **Rubrik de-risk (~50 min):** 2025 Flex XML downloaded manually (Trades, OpenPositions, CashTransactions, CorporateActions, FinancialInstrumentInformation, ConversionRates; **not** Symbol Summary/Asset Class/Orders) into `DATA_DIR` · ibflex parses it (warning count only) · TastSelv labels 454/375/422/452/496/490 checked · 2025 purchases reported by 1 July 2026? · current ABIS XLSX into `DATA_DIR` | **E** (Sun, home) | Four answers + warning count in the learning log | R1–R3 closed |
 | ✅ E-mail emo-info@ens.dk for EMOData access (sent 5 Dec) · download the 2 Sikkerhedsstyrelsen example reports to `eval/boligtjek/public/` | **E** | PDFs in repo | — |
 | Accept/reject ADRs (incl. revised 0002/0003/0004 and new 0018); draft D2, D4, D5, D6 | **E** (Mon + Sun) | Signed ADRs | Each has one written reason |
 | As-is process maps (both projects, minutes per step) | **E** (Sun) | `docs/process-maps/` | Baseline minutes written down |
@@ -77,12 +79,11 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 ### Week 2 · 14–20 Dec · Rubrik MVP (income year 2025)
 | Task | Owner | Done when |
 |---|---|---|
-| **Resolve the rubrik-number conflict** (66/38 vs 454/375/422) on the current 04.012 form / TastSelv; verify 2025 rules (threshold 67,500; 27/42 %; average method across depots; 1 July purchase report) → `rule_verified` approvals | **E** (1 h) | Rules YAML `verified` with quotes |
-| Failing tests first: pool across two brokers for one ISIN; partial sale; DKK conversion with rate source; progression split; dividend + withholding credit | **E** (1.5 h) | Red tests with hand-derived values |
-| ibflex ingest → raw store → `broker_event` (DuckDB, migrations) | C · E review (0.5 h) | Re-ingest is idempotent |
-| **Pool fold implementation** to green | **E** (1.5 h) | Your tests pass |
-| Rules registry (draft blocks `--production`) + ABIS XLSX ingest by year tab + edition | C | Draft rule → production run refused |
-| `dk rubrik report --year 2025`: rubrik table, every figure with lineage; classifier (cheap model) + approval queue below 0.9 | C | Every figure grounded |
+| Verify 2025 rules on primary pages (thresholds; 04.012 lines — conflict resolved by research: Danish vs foreign depot) → `rule_verified` approvals | **E** (0.75 h) | Rules YAML `verified` with quotes |
+| Failing tests first: golden 2025 per country (454/375/422/452/496/490 + 66); buy 10 @100 + fee, buy 10 @120, sell 5; lager start value for an in-year buy; 15 % credit when 30 % withheld; 42 % boundary at exactly 67,500; Danish share at IBKR → 66 | **E** (1.5 h) | Red tests with hand-derived values |
+| Rules registry (draft **and** proposed block `--production`), raw store, DuckDB + migrations, ibflex ingest → `broker_event`, Nationalbank FX adapter, ABIS XLSX by year sheet + edition | C · E review (0.5 h) | Re-ingest idempotent; draft/proposed refused |
+| **Pool fold implementation** to green + conservation property | **E** (1.5 h) | Your tests pass |
+| `dk rubrik report --year 2025`: one 04.012 sheet per country, every figure with lineage; residuals → approval queue (LLM classifier is Should, week 5) | C | Every figure grounded |
 | 60-min citations spike on the public tilstandsrapport (20 fields: JSON + block-ID validation vs Citations API) → ADR-0004 decision | E + C (1 h) | ADR-0004 Accepted |
 | Golden test vs your 2025 hand calculation | **E** (1 h) | Match to the øre, or every difference explained |
 | First 2 skills + 15-min Copilot smoke test | C · **E** (0.25 h) | A skill runs in Copilot |
@@ -105,14 +106,14 @@ Owner: **E** = Eneko does it (counts against his 7 h/week). **C** = Claude build
 | **Implement the cost model** to green (rates from YAML, `draft` until verified) | **E** (1.5 h) | Tests pass |
 | Cross-document checks + ~10 ejer red-flag predicates; seeded-inconsistency fixtures | C · **E** review (1 h) | Seeded fixtures trigger the expected flags |
 | Deterministic reviewer; gates #1/#2; report assembly (no bare digits in prose) | C | Report renders; reviewer passes |
-| Down-payment planner (2026 threshold) → `funding_plan.v1` contract → Boligtjek financing | C · **E** review (0.5 h) | Contract tests both sides |
+| Down-payment planner: E writes Δtax tests first; `enacted` (89,600) and `proposed` (95,000) 2027 scenarios; timing labels (shares vs lager funds) → `funding_plan.v1` contract → Boligtjek financing | C · **E** (1 h) | Contract tests both sides |
 | Buffer | — (1.5 h) | — |
 
 ### Week 5 · 4–10 Jan · 2026 data, Saxo, skills, MCP (1.5 h buffer)
 | Task | Owner | Done when |
 |---|---|---|
 | 2026 rule versions + ABIS 2026 tab verified; run 2026 | **E** (1 h) | Report for 2026 |
-| Saxo XLSX parser → `broker_event`; **you write the cross-broker test first** | **E** (0.5 h) · C | Shared ISIN pooled across IBKR + Saxo |
+| Saxo XLSX parser → `broker_event` → **reconciliation** vs pre-filled values + ISIN intersection; **you write the cross-broker test first** · 1 July acquisition-report CSV (2026 buys) · *Should:* Haiku-tier classifier suggestions for residuals (~30 labelled ISINs) | **E** (1.25 h) · C | Diff report; shared ISIN pooled; CSV has the 5 required fields |
 | 5–6 skills; `skills-ref validate` in CI; with/without-skill evals | C · **E** runs evals (1 h) | Skills validate; pass rates recorded |
 | One stdio MCP server (read-only, redacted, strict schemas); test with Claude Code + MCP inspector | C · **E** (0.75 h) | Test asserts no CPR/e-mail in outputs |
 | First real listing through the pipeline (if you have one): redaction diff sign-off → report | **E** (1 h) | Real-use log entry #1 |

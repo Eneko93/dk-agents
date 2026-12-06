@@ -53,7 +53,7 @@
 | A4.1 | Rubrik ingests into an append-only `broker_event` table (trade, dividend, withholding, fee, FX conversion, corporate action) keyed by `(broker, account, broker_txn_id, raw_sha256)`. | Idempotent re-ingest; event-sourced lineage |
 | A4.2 | Average-cost pools are keyed by **ISIN across all brokers and accounts** (free depots). Recompute from scratch each run as a fold ordered by trade date + stable tiebreak. | skat.dk: the average method applies to the whole holding regardless of depot, Danish or foreign |
 | A4.3 | ASK holdings use a **separate pool namespace**. | ASK is taxed separately |
-| A4.4 | Every currency leg is converted to DKK at the transaction date; the rate **and its source** (IBKR ConversionRates vs Nationalbanken) are stored as evidence. Annual-average rates are a documented, configurable alternative, not the default. | Reproducible FX; rate choice is auditable |
+| A4.4 | Every currency leg (amount **and** fees) is converted to DKK at the transaction date; the rate **and its source** are stored as evidence. **Default source: Danmarks Nationalbank reference rates** (cached file, content-addressed); IBKR ConversionRates is a cross-check. Annual averages are not used. | DJV C.B.2.1.5.2: trade-date conversion; a central-bank source is the most defensible (research 6 Dec) |
 | A4.5 | ABIS lookups use ISIN **and the income-year tab**, and record which ABIS file version decided each classification. | The list changes several times a year |
 | A4.6 | Raw inputs are stored content-addressed and immutable; derived tables are rebuildable; outputs are stamped with run id + code/rule/prompt versions. | Reproducibility (ADR-0008) |
 | A4.7 | Use `ibflex` (pinned) to parse IBKR Flex XML; keep the raw XML. Use `defusedxml` for any direct XML parsing and `openpyxl` for XLSX (ABIS list, Saxo exports). No `pint`: money is `Money(Decimal, ccy)`. | Less custom parsing; safe XML |
@@ -65,6 +65,8 @@
 | A5.2 | Moving a rule from `draft` to `verified` is an **approval** (type `rule_verified`, mandatory `reason`), made by Eneko in his terminal. |
 | A5.3 | Values from secondary sources (finance blogs, agents' guides) stay `draft` until checked on the primary source (skat.dk / info.skat.dk, the 04.012 form, Sikkerhedsstyrelsen, Finanstilsynet, the lender's price sheet). |
 | A5.4 | When two sources disagree, record both in the YAML comment and keep `draft` until resolved. |
+| A5.5 | Every rule also has `legal_status: enacted / proposed`. A **proposed** law (e.g. a tax agreement not yet passed) is stored as a named scenario, never runs in production, and is shown side by side with the enacted value where it matters (the down-payment planner). **[enforced: week 2]** |
+| A5.6 | Before declaring two sources in conflict, check whether each describes a different context (e.g. Danish vs foreign depot). Key the rule by that context. |
 
 ### A6. Skills, MCP and tooling
 | # | Rule |
@@ -92,20 +94,33 @@
 
 Columns: the value as found, where it came from, and what's needed to verify. "Primary" means the source is the authority itself; "secondary" means a summary that must be checked.
 
-### B1. Rubrik (investment tax)
-| id | Value | Valid | Source | Type | To verify |
+### B1. Rubrik (investment tax) — updated 6 Dec after research (`docs/research/2026-12-06-rubrik-research.md`)
+Confidence: H = primary source read · M = primary partly read or strong secondary consensus · L = secondary or inferred.
+
+| id | Value | Valid | Source | Conf. | To verify / note |
 |---|---|---|---|---|---|
-| `share_income_threshold` | DKK 67,500 | 2025 | skat.dk (via research) | primary | Check on skat.dk / Den juridiske vejledning C.E.15.2 |
-| `share_income_threshold` | DKK 79,400 | 2026 | skat.dk (via research); also in the handoff | primary | Same |
-| `share_income_threshold` | DKK 89,600 (179,200 married) | 2027 | skat.dk English page (quoted in research) | primary | Re-read the page; then `verified` |
-| `share_income_rates` | 27 % up to the threshold, 42 % above | 2025–27 | skat.dk | primary | Same |
-| `average_method_scope` | Pool per company across **all** depots, Danish or foreign | ongoing | skat.dk "Gevinst og tab opgøres efter gennemsnitsmetoden" | primary | Quote the sentence into the YAML |
-| `foreign_purchase_report_deadline` | Report foreign purchases by **1 July** of the following year to keep loss deductibility | ongoing | skat.dk | primary | Flag every lot with a missing or late report |
-| `rubrik_listed_shares` | **Conflict:** research says rubrik **66** (and **38** for investment companies, capital income); handoff says **454 / 375 / 422** for foreign holdings | 2025 | research (skat.dk + secondary) vs handoff (prior research) | conflict | **Resolve on the current 04.012 form / TastSelv before week 2's report.** Keep both in the YAML comment |
-| `rubrik_foreign_dividends` | **452** (or 63) gross; **496** foreign withholding paid | 2025 | secondary | secondary | Verify on 04.012 |
-| `abis_list` | XLSX from Skattestyrelsen, **one tab per year**, updated several times a year (e.g. `november-2026-abis-liste-2021-2026.xlsx`) | per year | skat.dk; counts differ between editions | primary | Store content-addressed; record the edition |
-| `ask_tax` | ASK taxed separately (lager, flat rate) | ongoing | handoff: 17 %, deposit ceiling DKK 174,200 (2026) | secondary | Verify rate and ceiling |
-| `fx_source` | Transaction-date rate from IBKR ConversionRates or Nationalbanken; annual average optional | — | research | — | Document the choice |
+| `rubrik_foreign_depot` | Form 04.012, **one per country**: **454** listed shares · **375** ABIS funds (lager, share income) · **422** non-ABIS funds (lager, capital income) · **452** gross dividends · **496** treaty-capped credit · **490** year-end market value · 430 capital-income dividends · 450/451 unlisted | 2025 (form ed. 2026.01) | Skattestyrelsen form 04.012 | H | Re-check the 2026 edition (early 2027); confirm labels in TastSelv |
+| `rubrik_danish_shares` | Danish listed shares → **66** (also when held at IBKR, unless registered in Værdipapirsystemet) | ongoing | skat.dk | H | — |
+| `rubrik_danish_depot` | Saxo (Danish depot) results pre-filled into 30/38/66/345; dividends 63 (452/496 for no-treaty/no-fixed-rate countries) | ongoing | skat.dk; bilag 04.068 | H | Rubrik **reconciles**, doesn't report |
+| ~~conflict 66/38 vs 454/375/422~~ | **Resolved:** Danish-depot layout vs foreign-depot form; both correct for their case | — | research 6 Dec | H | Story candidate (learning log) |
+| `share_income_rates` | 27 % up to the threshold, 42 % above | 2025–27 | skat.dk (via summaries) | M | Read the skat.dk page directly |
+| `share_income_threshold` | 67,500 (2025) · 79,400 (2026; married 158,800) · **89,600 enacted** (2027; married 179,200) | 2025–27 | Skatte- og Vækstministeriet, PSL § 20 amounts 2026-27 | M | Verify per year |
+| `share_income_threshold` (proposed) | **95,000** (2027), 113,300 (2028) — 12 Nov 2026 tax agreement; bill expected Feb 2027 | 2027–28 | secondary | M | `legal_status: proposed` |
+| `average_method_scope` | Per company over the **total holding**, all depots incl. foreign; partial sale proportional | ongoing | DJV C.B.2.1.7.3; ABL § 24, § 26 | H | Quote into YAML |
+| `trade_costs` | Brokerage **added to cost**; sale costs **deducted from proceeds**; custody fees not | ongoing | DJV C.B.2.1.5.1 | H | — |
+| `same_day_order` | No rule found → execution timestamp, then broker trade id | — | — | L | Documented assumption |
+| `lager_start_value` | In-year purchase starts at purchase price; in-year sale ends at sale price; value = market price | ongoing | ABL § 23 stk. 2, 8 | H | ABL now LBK 849/2026: re-check § numbers |
+| `abis_list` | XLSX, per-year sheets, re-issued in-year (latest seen 3 Nov 2026); on the sheet → 375, not → 422, accumulating or not | per year | skat.dk IFPA page | H | Store content-addressed + publication date |
+| `loss_listed` | Listed-share losses only against listed share income (incl. ABIS gains) → spouse → indefinite carry-forward | ongoing | DJV C.B.2 | M | — |
+| `loss_non_abis` | Negative capital income | ongoing | Sparinvest guide | M | Find primary |
+| `foreign_purchase_report_deadline` | Loss deductible only if ISIN, number, date, cost incl. fees and price reported by **1 July** of the following year (self-reported purchases); no dispensation | ongoing | ABL § 14, § 19 D; skat.dk | H | Feature: acquisition-report export |
+| `dividend_credit` | Gross DKK; credit ≤ treaty rate (US 15 % with W-8BEN); excess reclaimed abroad | ongoing | 04.012; DJV C.F.8.2.2.10.3.2 | H / M | Treaty table per country in YAML |
+| `fx_conversion` | Acquisition at acquisition-date rate; disposal at disposal-date rate | ongoing | DJV C.B.2.1.5.2 | H | Source: Nationalbank (A4.4) |
+| `rounding` | Whole kroner for taxpayer entries **unconfirmed** | — | reporter guide (analogy) | L | Mode lives in YAML |
+| `ask_tax` | 17 %, lager; bank computes and pays | 2025–27 | skat.dk "Aktiesparekonto" | H | — |
+| `ask_ceiling` | 166,200 (2025) · 174,200 (2026) · 179,300 (2027 enacted) · 257,300 (2027 proposed) | 2025–27 | skat.dk (2026/27); secondary | H / M | `legal_status` |
+| `ask_pools` | Separate from free-depot pools | — | inferred | L | Confirm in DJV |
+| `saxo_reporting` | Saxo reports trades, dividends and ASK tax automatically | ongoing | Saxo help centre; secondary | M | — |
 
 ### B2. Boligtjek (ejerlejlighed)
 | id | Value | Valid | Source | Type | To verify |
