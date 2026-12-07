@@ -1,6 +1,8 @@
 # ADR-0011 — No portal scraping; read-only broker access
 
-**Status** Proposed · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Accepted · **Date** 2026-12-04 · **Accepted by Eneko on** 2026-12-07
+
+**Eneko's reason:** Adding PDFs by hand costs little, and I want zero risk: no agent may trade or do anything it isn't supposed to.
 
 ## Context
 Listing portals (Boligsiden, Boliga) have terms of use; broker APIs can place orders. The projects are personal decision aids and portfolio pieces. Either kind of misstep would undermine both.

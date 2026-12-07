@@ -1,6 +1,8 @@
 # ADR-0009 — src layout, ports and adapters, layers enforced by import-linter
 
-**Status** Proposed · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Accepted · **Date** 2026-12-04 · **Accepted by Eneko on** 2026-12-07
+
+**Eneko's reason:** Keeps everything well organised and makes the rules impossible to break silently: CI fails if a layer imports what it shouldn't.
 
 ## Context
 The handoff layout puts `shared/`, `rubrik/` and `boligtjek/` at the top level with `model/` folders mixing logic and I/O. Eneko already works in the *Architecture Patterns with Python* style (WindEtAl ADR-001).

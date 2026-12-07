@@ -1,6 +1,8 @@
 # ADR-0006 — Red-flag and consistency rules: YAML parameters, Python predicates
 
-**Status** Proposed · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Accepted · **Date** 2026-12-04 · **Accepted by Eneko on** 2026-12-07
+
+**Eneko's reason:** I want these rules in place for my specific case, with thresholds I can change over time without touching code.
 
 ## Context
 The handoff wants red-flag rules in YAML with a "condition evaluated in code". The condition could be a Python string run with `eval`, a mini expression language, or named functions.

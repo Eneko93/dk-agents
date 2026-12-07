@@ -1,6 +1,8 @@
 # ADR-0007 — Approvals bind to content, are tamper-evident, and need a human terminal
 
-**Status** Proposed · **Date** 2026-12-04 · **Accepted by Eneko on** ____
+**Status** Accepted, with its limits written down · **Date** 2026-12-04 · **Accepted by Eneko on** 2026-12-07
+
+**Eneko's reason:** I accept the friction in exchange for approvals that can't be silently changed and a log where every decision is recorded.
 
 ## Context
 Advice-like or irreversible outputs (rubrik sheet, funding plan, final listing report) must stop at a gate. Two failure modes matter: (1) an output changes after approval but still counts as approved; (2) an agent running in Claude Code or Copilot "approves" its own output through the shell.
@@ -10,6 +12,14 @@ Advice-like or irreversible outputs (rubrik sheet, funding plan, final listing r
 - The log (`data/approvals/log.jsonl`) is append-only and **hash-chained**. `dk approve verify` validates the chain.
 - `dk approve decide` requires an **interactive TTY** and a typed confirmation. Non-interactive shells (agent tool calls) can `list` / `show` but not decide.
 - Decision types: approve, edit (with value and reason → `HumanDecision` evidence), reject.
+
+## Limits and mitigations (added 2026-12-07)
+The log is **tamper-evident, not tamper-proof**: it detects changes; it can't prevent them.
+1. **Whole-log rewrite.** A hash chain detects edits to individual entries, but someone able to rewrite the whole file can recompute every hash. **Mitigation:** once a week, commit the chain head hash and entry count to the repo (`docs/approvals-anchor.md`); GitHub's history is then an external anchor a rewrite can't match. Hashes reveal nothing personal.
+2. **Faked terminal.** A process can deliberately allocate a pseudo-terminal, so the TTY check stops accidental or casual self-approval by agent tool calls, not a determined attacker. **Mitigation:** `dk approve decide` is also denied in `.claude/settings.json` (Eneko places this protected file by hand).
+3. **Truncation.** Every prefix of a valid chain is valid, so a shortened log passes `verify` on its own; the weekly anchor (hash **and** count) catches it.
+
+**To build (week 1 gateway/approvals review):** `dk approve anchor` prints head hash + count for the weekly commit; `dk approve verify --anchor <file>` checks against it.
 
 ## Alternatives
 - *Boolean `approved` flag in a table*: no binding to content; easy to flip.

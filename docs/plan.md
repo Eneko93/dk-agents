@@ -139,7 +139,7 @@ Data rule: anything touching `DATA_DIR` (statements, tokens, listings) happens o
 
 | Day | Hrs | Task (one per block) | Exit criterion |
 |---|---|---|---|
-| Mon | 1 | ✅ (done Sun 6 Dec) Accepted ADR-0002/0003/0004/0018 with reasons; remaining: ADR-0001, 0005–0013 | Four ADRs signed, each with one reason |
+| Mon | 1 | ✅ All 14 ADRs accepted with reasons (0002/0003/0004/0018 on 6 Dec; 0001, 0005–0013 on 7 Dec). Follow-ups: weekly approvals anchor + `dk approve anchor` (C, gateway review); deny rule for `dk approve decide` in `.claude/settings.json` (E, by hand) | 14 ADRs signed, each with one reason |
 | Tue | 1 | `money.py` **failing tests first** (same-currency rule, FX with source, annuity hand-derived, rounding at declared points) | ≥6 red tests, every value derived by hand |
 | Wed | 1 | `money.py` to green + 2 hypothesis properties | Green; you can say what each property protects |
 | Thu | 1 | Review gateway + Agent SDK runner (`docs/reviews/week1-review.md`); first live call | Ledger shows a real € cost; second call is a cache hit |
