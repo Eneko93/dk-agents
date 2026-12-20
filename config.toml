@@ -1,0 +1,29 @@
+# Non-secret settings, committed. Secrets go in .env (see .env.example).
+# Environment variables override these (e.g. MODEL_EXTRACT=..., LLM_MODE=live).
+
+# Model aliases. Logic only ever uses the alias, never a model ID (ADR-0003).
+model_classify = "claude-haiku-5-5"    # cheap tier: Rubrik residual classification
+model_extract  = "claude-sonnet-5-5"   # strong tier: Boligtjek extraction
+model_explain  = "claude-sonnet-5-5"   # strong tier: explanations, demo
+
+monthly_budget_eur = "20"
+llm_mode = "off"        # off | replay | record | live  (keep "off" here; use LLM_MODE=live per session)
+eur_per_usd = "0.90"    # VERIFY occasionally; the budget cap is in EUR
+data_dir = "data"
+
+# Prices per million tokens in USD, from Anthropic's pricing page
+# (https://platform.claude.com/docs/en/about-claude/pricing). The gateway REFUSES calls to a
+# model without a price here, because the budget cap can't be enforced otherwise.
+# Eneko: confirm these two rows on the pricing page, then set the date.
+# pricing_verified_on = 2026-12-19
+#
+# Haiku 5.5 has a second tier for prompts over 100,000 tokens ($0.50 / $2.50). Our prompts are far
+# smaller; a gateway guard for >100k-token prompts is a follow-up.
+
+[pricing."claude-haiku-5-5"]
+input_usd_per_mtok = "0.10"
+output_usd_per_mtok = "0.50"
+
+[pricing."claude-sonnet-5-5"]
+input_usd_per_mtok = "2"
+output_usd_per_mtok = "10"

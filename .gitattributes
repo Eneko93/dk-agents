@@ -1,0 +1,6 @@
+# Store and check out text files with LF on every OS (stops the CRLF warnings on Windows and
+# keeps content hashes identical across machines).
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.duckdb binary
