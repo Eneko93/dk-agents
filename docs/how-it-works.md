@@ -73,7 +73,7 @@ Three ideas hold it together:
 | Format | `uv run ruff format --check .` | Inconsistent style |
 | Types | `uv run mypy` | Wrong types in `src/` (strict mode: every function typed) |
 | Architecture | `uv run lint-imports` | Domain code importing I/O or the LLM; Rubrik ↔ Boligtjek imports; any import of `anthropic` / `claude_agent_sdk` outside the gateway |
-| Tests | `uv run pytest -q` | Behaviour (194 tests), including meta-tests: no files under `data/` tracked, no `.env` tracked, no CPR-like numbers or real e-mails in the repo |
+| Tests | `uv run pytest -q` | Behaviour (190+ tests), including meta-tests: no files under `data/` tracked, no `.env` tracked, no CPR-like numbers or real e-mails in the repo |
 | Secrets | gitleaks (pre-commit + CI) | API keys or tokens in staged files and full history |
 
 All of these must pass before a commit is accepted (pre-commit) and on GitHub (CI).

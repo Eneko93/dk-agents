@@ -14,7 +14,7 @@ Decisions behind each step: [`decisions/`](decisions/) · How the code works: [`
 - First live model run: €0.001 per call, repeats served from cache at €0, every call in the cost ledger
 - Approvals anchored in git weekly (catches a rewritten or shortened log)
 - As-is process maps (steps and risks; times measured on first real use)
-- Quality gates: strict typing, architecture import rules, secret scanning, 194 tests
+- Quality gates: strict typing, architecture import rules, secret scanning, 190+ tests
 
 ## Planned 🔨
 | Week | Rubrik (investment tax) | Boligtjek (flat purchase) |

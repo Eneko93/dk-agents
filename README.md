@@ -45,4 +45,4 @@ uv run dk -v demo        # more logs;  --debug for tracebacks
 Optional: `uv sync --extra ner` adds local Danish NER (DaCy; large download). Scanned pages need `ocrmypdf` with the Danish Tesseract pack; without it they're flagged, never guessed.
 
 ## Repository map
-`src/dk_agents/` code · `tests/` tests · `docs/` architecture, decisions, roadmap, learning log · `.claude/skills/` Agent Skills (read by Claude Code and GitHub Copilot) · personal data lives outside the repo and is **never committed**
+`src/dk_agents/` code · `tests/` tests · `docs/` architecture, decisions, roadmap, learning log · `.claude/skills/` Agent Skills (🔨 11–17 Jan; read by Claude Code and GitHub Copilot) · personal data lives outside the repo and is **never committed**
